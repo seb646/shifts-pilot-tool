@@ -1,0 +1,518 @@
+# SHIFTS Tool survey content — Draft 3 (November 2, 2026).
+#
+# Loaded into the database by `pnpm seed:survey` (see web/src/seed/seedSurvey.ts). The loader is
+# idempotent by `versionLabel`: change the label to load a new version. Edit content for a running
+# pilot in the admin panel instead (duplicate the published version as a draft, edit, publish).
+#
+# Answer scales (defined in web/src/lib/survey/scales.ts; values are stored, labels are shown):
+#   withNA: unsure, na, 1–5    noNA: unsure, 1–5
+#
+# Display conditions: { question, in: [...] } | { question, includes: value } | { any: [...] } | { all: [...] }
+# "Display if Yes to I.x" in the draft means Yes OR Unsure, because every gated question offers N/A.
+# Keys starting with "x-" are ignored by the loader; they hold reusable YAML anchors.
+
+x-conditions:
+  humanData: &humanData { question: I.3, in: ['yes', 'unsure'] }
+  sites: &sites { question: I.4, in: ['yes', 'unsure'] }
+  humanUsers: &humanUsers { question: I.5, in: ['yes', 'unsure'] }
+  humanDataOrSites: &humanDataOrSites { any: [*humanData, *sites] }
+  humanDataOrUsers: &humanDataOrUsers { any: [*humanData, *humanUsers] }
+  anyIntake: &anyIntake { any: [*humanData, *sites, *humanUsers] }
+
+versionLabel: "Draft 3 (2026-11-02)"
+
+preamble: |
+  The SHIFTS Tool is a self-assessment tool for researchers to reflect on their current practices related to equity, diversity, inclusion, and accessibility (EDIA) in research, plan future steps, and learn about best practices and resources as you continue to implement EDIA.
+
+  This tool contains questions about your current research practices. The questions are meant to generate reflection and give researchers a common language and terminology to understand EDIA in research. They are not meant as a test or to point out flaws.
+
+  Once you submit your answers, our tool will use a defined library of resources to create customized feedback for you. The feedback you receive from this tool is for *you* – it is meant to give you concrete advice relevant to your current practices and help you plan future steps. The feedback will not be used for evaluation purposes and will not be shared outside the research team.
+
+dataNotice: |
+  All data collected by this tool is stored securely on University of Toronto servers. Please refer back to your consent form for specific information.
+
+sections:
+  # ------------------------------------------------------------------------------------------
+  - key: intake
+    numeral: I
+    title: "Intake Questions"
+    scored: false
+    questions:
+      - key: I.1
+        type: single
+        label: "Institution"
+        prompt: "Institution"
+        options:
+          - { value: uoft, label: University of Toronto }
+          - { value: york, label: York University }
+
+      - key: I.2
+        type: multi
+        label: "Discipline"
+        prompt: "Discipline"
+        helpText: "Please select as many as you wish. For example, if you study the social determinants of health, you may want to select both Social Sciences and Medicine."
+        options:
+          - { value: social_sciences, label: Social Sciences }
+          - { value: natural_sciences, label: Natural Sciences }
+          - { value: medicine, label: Medicine }
+          - { value: engineering, label: Engineering }
+
+      - key: I.3
+        type: single
+        label: "Human data"
+        prompt: "Does your research include data collected from humans (whether you collected the data yourself or use a pre-existing dataset)?"
+        helpText: "For example, social science research involving quantitative or qualitative data collection from individuals or clinical research involving human participants."
+        options: &yesNoUnsure
+          - { value: 'yes', label: 'Yes' }
+          - { value: 'no', label: 'No' }
+          - { value: unsure, label: Unsure }
+
+      - key: I.4
+        type: single
+        label: "Research sites"
+        prompt: "Does your research involve data collection in specific research sites outside of campus premises?"
+        helpText: "For example, collecting samples from certain ecological zones, measuring health outcomes in low-income neighbourhoods, or conducting surveys in northern communities."
+        options: *yesNoUnsure
+
+      - key: I.5
+        type: single
+        label: "Human users"
+        prompt: "Does your research have implications for human users?"
+        helpText: "For example, biomedical or engineering research that may not include human participants, but has immediate or long term applications for human users."
+        options: *yesNoUnsure
+
+  # ------------------------------------------------------------------------------------------
+  - key: team
+    numeral: II
+    title: "Research Team and Environment"
+    scored: true
+    description: |
+      A research team is a group of researchers (including, but not limited to applicants, co-applicants, collaborators, partners, and trainees and/or students) involved in a research program or project, who share collective competence, expertise and/or goals. ([NSERC](https://nserc-crsng.canada.ca/en/nserc-guide-integrating-equity-diversity-and-inclusion-considerations-research))
+    questions:
+      - key: II.1
+        type: likert
+        scale: noNA
+        label: "Training"
+        prompt: "I have taken training on inclusive practices and accessibility and ensure it is up to date by periodically refreshing it."
+
+      - key: II.2
+        type: likert
+        scale: noNA
+        label: "Team Training"
+        prompt: "I mandate training on inclusive practices and accessibility for my team members and ensure it is up to date."
+
+      - key: II.3
+        type: matrix
+        scale: noNA
+        label: "Recruitment"
+        prompt: "When hiring research assistants, lab managers, and other team members, I take steps to ensure a diverse pool of candidates and fair consideration of all candidates, including:"
+        citations:
+          - { label: DORA principles }
+          - { label: Thompson 2011 }
+        items:
+          - { key: b, text: "I post opportunities broadly." }
+          - { key: c, text: "I ensure that decision makers are trained in EDIA." }
+          - { key: d, text: "I consider a broad range of contributions as markers of excellence." }
+          - { key: e, text: "I periodically review recruitment outcomes to improve future hiring practices." }
+
+      - key: II.4
+        type: matrix
+        scale: noNA
+        label: "Mentorship"
+        prompt: "I ensure that all team members receive relevant and responsive career guidance by…"
+        citations:
+          - { label: Bonaconsca et al 2024 }
+          - { label: CIHR IDP, url: 'https://cihr-irsc.gc.ca/e/50516.html' }
+        items:
+          - { key: b, text: "Helping team members identify their career goals" }
+          - { key: c, text: "Supporting development of technical skills through additional training or workshops" }
+          - { key: d, text: "Identifying and helping to fill gaps in skills trainee requires to attain career goals" }
+          - { key: e, text: "Connecting mentees to professional networks" }
+          - { key: f, text: "Connecting mentees to private sector, public sector and non-academic networks" }
+          - { key: g, text: "Connecting mentees from equity-deserving groups with other mentors who share social identity factors with them" }
+          - { key: h, text: "Supporting development of communication and leadership skills" }
+          - { key: i, text: "Supporting conference attendance" }
+
+      - key: II.5
+        type: likert
+        scale: noNA
+        label: "Resources"
+        prompt: "I ensure that resources like mentorship time, funding, equipment, and lab or office space are fairly allocated to research team members according to their needs and goals."
+
+      - key: II.6
+        type: likert
+        scale: withNA
+        label: "Procurement"
+        prompt: "When procuring goods and services for my research, I consider the university’s policy on inclusive procurement, including ensuring people with disabilities can use the good or service as quickly and easily as people without disabilities."
+        citations:
+          - { label: Accessible Campus Ontario }
+
+      - key: II.7
+        type: matrix
+        scale: noNA
+        label: "Team Culture"
+        prompt: 'When considering the environment that my team interacts in, I make sure they are inclusive of all team members from equity-deserving groups through:'
+        items:
+          - key: b
+            text: "Clear communication of behavioural expectations (e.g. scent or food allergen free environments)"
+          - key: c
+            text: "Consideration around inclusive events (e.g. whether team members drink alcohol, dietary restrictions like halal or kosher food, scheduling around religious or cultural holidays, timing that allows team members with care responsibilities to attend)"
+          - key: d
+            text: "Religious accommodation such as access to prayer space, flexible scheduling to accommodate fasting"
+            citations: [{ label: Abdel-Raheem et al 2023 }]
+
+      - key: II.8
+        type: yesno
+        label: "Accessible Spaces"
+        prompt: "Does your research team work in a physical space like an office, lab or field sites?"
+        helpText: "The following questions explore elements of the physical environment that can have impacts on access. Recognizing that some of these things may be out of your control (e.g. building infrastructure), these questions are meant to help you reflect on where you are able to make accommodations and come up with creative solutions."
+
+      - key: II.9
+        type: matrix
+        scale: noNA
+        label: "Accessible Spaces"
+        prompt: 'I ensure the physical spaces my research team works in are fully accessible to personnel with disabilities through attention to:'
+        displayCondition: { question: II.8, in: ['yes'] }
+        items:
+          - key: b
+            text: "Mobility needs, e.g. automatic doors, safety equipment accessible from seated position"
+            citations: [{ label: Accessible Campus Ontario }]
+          - key: c
+            text: "Visual impairments, e.g. high contrast signage, Braille first aid kit, attention to font size"
+            citations: [{ label: Accessible Campus Ontario }, { label: CNIB }]
+          - key: d
+            text: "Hearing impairments, e.g. captioning, visual alarm systems, speaker visibility for lip reading"
+            citations: [{ label: Listman et al. 2024 }]
+          - key: e
+            text: "Learning disabilities, e.g. plain-language notices; reducing visual clutter; sans-serif and dyslexia fonts"
+            citations: [{ label: Michalak and Satinover 2026 }]
+          - key: f
+            text: "Neurodivergence, e.g. access to low stimulation spaces, light dimmer, noise-cancelling headphones"
+            citations: [{ label: Manaseri et al 2026 }]
+          - key: g
+            text: "Chronic pain or illness, e.g. adjustable sit/stand desks and work benches; mandatory mask policy in shared work spaces"
+          - key: h
+            text: "Service animal users, e.g. dedicated space at workbenches"
+            citations: [{ label: Ramp et al. 2021 }]
+
+  # ------------------------------------------------------------------------------------------
+  - key: design
+    numeral: III
+    title: "Research Design and Methodology"
+    scored: true
+    subsections:
+      - key: social_science
+        title: "Social Science"
+        displayCondition: { question: I.2, includes: social_sciences }
+      - key: medicine
+        title: "Medicine"
+        displayCondition: { question: I.2, includes: medicine }
+      - key: engineering
+        title: "Engineering"
+        displayCondition: { question: I.2, includes: engineering }
+    questions:
+      - key: III.1
+        type: likert
+        scale: withNA
+        label: "Literature Review"
+        prompt: "When conducting literature reviews, I take identity-related factors into consideration, e.g. whether there are equity-deserving groups that might be impacted by the research or knowledge gaps related to diversity factors."
+        displayCondition: *anyIntake
+        citations: [{ label: NSERC guide }]
+
+      - key: III.2
+        type: likert
+        scale: withNA
+        label: "Indigenous Consultation"
+        prompt: "I consult with Indigenous governments or communities that have jurisdiction over, or interests in, my research sites, and take steps to ensure mutual benefit from research."
+        displayCondition: *sites
+        citations: [{ label: NSERC guide }]
+
+      # Social Science
+      - key: III.3
+        subsection: social_science
+        type: likert
+        scale: withNA
+        label: "Sampling"
+        prompt: "I consider research participants’ identity factors in research design and adopt a sampling strategy that adequately represents different groups."
+        displayCondition: *humanData
+
+      - key: III.4
+        subsection: social_science
+        type: likert
+        scale: withNA
+        label: "Participatory Design"
+        prompt: "I involve community partners in the design of research questions and procedures when possible."
+        displayCondition: *humanDataOrSites
+
+      - key: III.5
+        subsection: social_science
+        type: likert
+        scale: withNA
+        label: "Access"
+        prompt: "I attempt to reduce barriers to participation in my research, such as by providing childminding and appropriate compensation to participants."
+        displayCondition: *humanData
+
+      - key: III.6
+        subsection: social_science
+        type: likert
+        scale: withNA
+        label: "Indigenous Knowledge Systems"
+        prompt: "I consider Indigenous knowledge systems or collaborate with Indigenous knowledge holders as appropriate in my research."
+        displayCondition: *humanDataOrSites
+
+      - key: III.7
+        subsection: social_science
+        type: likert
+        scale: withNA
+        label: "Survey/Interview Wording"
+        prompt: "I design survey or interview questions to be inclusive of various identities, using language that is preferred by the communities in question (e.g. moving beyond only Man/Woman in gender identity questions; avoiding “othering” language in write-in options; alphabetically ordering racial/ethnic groups to avoid hierarchical treatment)."
+        displayCondition: *humanData
+        citations: [{ label: Miller 2025 }, { label: Flanagin et al 2023 }]
+
+      - key: III.8
+        subsection: social_science
+        type: likert
+        scale: withNA
+        label: "Survey Accessibility"
+        prompt: "I ensure that surveys are accessible to people with varying abilities and technological access, e.g. for people using screen readers; text size and colour contrast are suitable for people with visual impairments; employ alt text for images."
+        displayCondition: *humanData
+        citations: [{ label: Miller 2025 }]
+
+      - key: III.9
+        subsection: social_science
+        type: likert
+        scale: withNA
+        label: "Trauma-Informed Approach"
+        prompt: "I use a trauma-informed lens when designing surveys and interviews to ensure that participation in my research does not create harm."
+        displayCondition: *humanData
+        citations: [{ label: McCarthy et al 2025 }]
+
+      # Medicine
+      - key: III.10
+        subsection: medicine
+        type: likert
+        scale: withNA
+        label: "Cell and Tissue Samples"
+        prompt: "I consider the sex and race origin of cell and tissue samples from animals or humans when this information is available."
+
+      - key: III.11
+        subsection: medicine
+        type: likert
+        scale: withNA
+        label: "Clinical Trials"
+        prompt: "I design clinical trials with meaningful representation of subgroups where there may be differences in response."
+        displayCondition: *humanData
+
+      - key: III.12
+        subsection: medicine
+        type: likert
+        scale: withNA
+        label: "Trauma-Informed Approach"
+        prompt: "I use a trauma-informed lens in my research design to ensure that participation in my research does not create harm."
+        displayCondition: *humanData
+        citations: [{ label: McCarthy et al 2025 }]
+
+      - key: III.13
+        subsection: medicine
+        type: likert
+        scale: withNA
+        label: "Social Identity Factors"
+        prompt: "I consider whether symptoms, diagnostic thresholds, interventions, or treatment effects could differ among populations along lines of sex, race, geographical origin, and other social identity related factors."
+
+      # Engineering
+      - key: III.14
+        subsection: engineering
+        type: likert
+        scale: withNA
+        label: "Intended Users"
+        prompt: "I consider whether the technology, product, model, or system being developed works equally well for different groups of intended users (e.g. for different skin tones; for people who use mobility aids), including those with intersecting identities."
+        displayCondition: *humanDataOrUsers
+        citations: [{ label: NSERC guide }, { label: Schiebinger 2021 }]
+
+  # ------------------------------------------------------------------------------------------
+  - key: data
+    numeral: IV
+    title: "Research Data & Analysis"
+    scored: true
+    displayCondition: *anyIntake
+    questions:
+      - key: IV.1
+        type: likert
+        scale: withNA
+        label: "Disaggregation"
+        prompt: "I disaggregate my data by sex, race, age, and other identity related variables whenever possible and have appropriate analysis plans for these disaggregated data."
+        displayCondition: *humanData
+        citations: [{ label: Karp et al., 2025 }]
+
+      - key: IV.2
+        type: likert
+        scale: withNA
+        label: "Validation"
+        prompt: "I involve people with lived experience in my research topic in data interpretation and validation."
+        citations: [{ label: Salami et al 2025 }, { label: Parter et al 2025 }, { label: DeCuir-Gunby 2020 }]
+
+      - key: IV.3
+        type: likert
+        scale: withNA
+        label: "Intersectionality"
+        prompt: "I apply an intersectional lens in my analysis where appropriate, for example by using statistical approaches such as hierarchical linear models that can reflect intersecting social identities."
+        helpText: 'Intersectionality: Social identity factors like race, class and gender are experienced simultaneously; they are inextricable, mutually determining, and reinforcing (Crenshaw 1978).'
+        displayCondition: *humanData
+        citations: [{ label: Schiebinger 2025 }, { label: Fehrenbacher and Patel 2019 }]
+
+      - key: IV.4
+        type: likert
+        scale: withNA
+        label: "Analytic Bias"
+        prompt: "I take steps to identify and mitigate any unconscious biases in my analysis, such as through reflexivity/positionality statements identifying the social location of the author(s) or participants."
+        citations: [{ label: Gunella et al. 2022 }]
+
+      - key: IV.5
+        type: likert
+        scale: withNA
+        label: "Data Sovereignty"
+        prompt: "I take steps to ensure that my research respects Indigenous data sovereignty, such as by following the OCAP or CARE principles and using analytical methods developed by Indigenous communities to respect their autonomy in data analysis."
+        displayCondition: *sites
+        citations: [{ label: Fong et al. 2026 }, { label: Sivertsen et al 2026 }]
+
+      - key: IV.6
+        type: likert
+        scale: withNA
+        label: "Reporting Limitations"
+        prompt: "When relevant diversity factors or the intersections between them are not included in my study, I acknowledge this as a limitation of my study."
+        citations: [{ label: Schiebinger 2025 }]
+
+  # ------------------------------------------------------------------------------------------
+  - key: dissemination
+    numeral: V
+    title: "Research Dissemination"
+    scored: true
+    questions:
+      - key: V.1
+        type: matrix
+        scale: withNA
+        label: "Co-authorship"
+        prompt: 'I ensure that all contributors receive the opportunity to be credited appropriately in research outputs, including:'
+        citations:
+          - { label: Lewis et al 2023 }
+          - { label: Smith et al 2014 }
+          - { label: ICMJE, url: 'https://www.icmje.org/recommendations/browse/' }
+        items:
+          - { key: b, text: "I have a process in place to determine who should be included as coauthors on publications and in what order." }
+          - { key: c, text: "I strive to offer co-authorship opportunities to junior colleagues, non-academic collaborators, and community partners where appropriate." }
+          - { key: d, text: "Non-author contributors are properly credited." }
+
+      - key: V.2
+        type: likert
+        scale: withNA
+        label: "Participant Debriefing"
+        prompt: "I ensure that all research participants receive a summary of the findings and that this summary is presented in a way that is understandable to them."
+        displayCondition: *humanData
+        citations: [{ label: Stewart et al 2022 }, { label: Hewitt et al 2026 }]
+
+      - key: V.3
+        type: likert
+        scale: withNA
+        label: "Decision Making"
+        prompt: "I include people with lived experience in the communities affected by my research in deciding how to disseminate research."
+        displayCondition: *anyIntake
+        citations: [{ label: Hewitt, Larkin & Langdon 2026 }, { label: Jull et al 2018 }]
+
+      - key: V.4
+        type: likert
+        scale: withNA
+        label: "Terminology"
+        prompt: "I strive to use inclusive terminology or terminology preferred by the affected groups when communicating the results of my research, e.g. by using a specific nation instead of “Indigenous”, capitalizing “Black”, and specifying which groups are referred to when using a broad “Other” racial or ethnic category."
+        displayCondition: *humanDataOrUsers
+        citations:
+          - { label: NSERC guide }
+          - { label: Garnett et al 2015 }
+          - { label: APA Style Guide, url: 'https://apastyle.apa.org/style-grammar-guidelines/bias-free-language/racial-ethnic-minorities' }
+          - { label: Flanagin et al 2023 }
+
+      - key: V.5
+        type: likert
+        scale: withNA
+        label: "Stigma"
+        prompt: "I present my research findings in ways that avoid further stigmatizing marginalized populations, such as discussing health or income disparities using strengths-based rather than deficit-focused wording."
+        displayCondition: *humanDataOrUsers
+        citations: [{ label: Garnett et al 2015 }, { label: Toombs et al 2026 }]
+
+      - key: V.6
+        type: likert
+        scale: withNA
+        label: "Sharing with Communities"
+        prompt: "I make efforts to share my research findings with the communities and populations that the research concerns, such as by partnering with community organizations that serve the relevant population."
+        displayCondition: *anyIntake
+        citations: [{ label: Toombs et al 2026 }, { label: Kim et al 2016 }]
+
+      - key: V.7
+        type: likert
+        scale: withNA
+        label: "Sharing with Public"
+        prompt: "I publish my research in venues that are accessible to non-academic audiences, such as open access articles, media appearances, plain language reports, or infographics."
+        citations: [{ label: Hartmann et al. 2023 }, { label: Morton et al., 2022 }, { label: Nyambi et al 2026 }]
+
+  # ------------------------------------------------------------------------------------------
+  - key: grants
+    numeral: VI
+    title: "Research Grant Writing and Reporting"
+    scored: true
+    description: "While throughout this tool we normally use the acronym EDIA (Equity, Diversity, Inclusion and Accessibility), in this section we follow tri-agency terminology and use EDI."
+    questions:
+      - key: VI.1
+        type: likert
+        scale: noNA
+        label: "Funder Requirements"
+        prompt: "I feel confident about creating a tri-agency style EDI action plan, diversity statement, or other requirements for grant applications."
+
+      - key: VI.2
+        type: likert
+        scale: noNA
+        label: "Translating"
+        prompt: "I can articulate how I am incorporating EDI principles into my research process and research team."
+
+      - key: VI.3
+        type: likert
+        scale: noNA
+        label: "Tracking and Reporting"
+        prompt: "I know what to measure to assess my progress on EDI and can build these into goals on grant applications and follow up reports."
+
+      - key: VI.4
+        type: likert
+        scale: noNA
+        label: "Collaborators"
+        prompt: "When selecting collaborators on grant proposals, I seek out opportunities to work with diverse co-applicants in terms of social identity factors."
+
+      - key: VI.5
+        type: matrix
+        scale: withNA
+        label: "Budget"
+        prompt: 'When applying for grants, I build in budget items that help me increase inclusion and access in my research, including for:'
+        items:
+          - { key: b, text: "Hiring junior research assistants" }
+          - { key: c, text: "Supporting training for diverse trainees" }
+          - { key: d, text: "Funding to support research participation such as for interpreters and transportation", displayCondition: *humanData }
+          - { key: e, text: "Funding for team member participation in research activities such as to support caregiving responsibilities" }
+          - { key: f, text: "Appropriate allocation of budget to community partners and organizations", displayCondition: *humanData }
+          - { key: g, text: "Open access publishing fees" }
+
+  # ------------------------------------------------------------------------------------------
+  - key: concluding
+    numeral: VII
+    title: "Concluding Questions"
+    scored: false
+    questions:
+      - key: VII.1
+        type: multi
+        optional: true
+        label: "Additional advice"
+        prompt: "Once you submit this questionnaire, the tool will give you feedback in each area of the research process. Are there any areas you would like to receive additional advice in?"
+        helpText: "Select as many as you would like, or none."
+        # Values are the scored section keys, so Phase 5 can map choices straight to sections.
+        options:
+          - { value: team, label: Team and Environment }
+          - { value: design, label: Design and Methodology }
+          - { value: data, label: Data and Analysis }
+          - { value: dissemination, label: Dissemination }
+          - { value: grants, label: Grant Writing and Reporting }

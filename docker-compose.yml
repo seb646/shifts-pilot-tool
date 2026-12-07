@@ -1,0 +1,96 @@
+# SHIFTS Tool — local development stack.
+#
+#   cp .env.example .env    # then fill in secrets
+#   docker compose up
+#
+# App:            http://localhost:3000   (admin panel at /admin)
+# Storage console: http://localhost:9001   (RustFS, S3-compatible)
+#
+# Production (Phase 7) adds docker-compose.prod.yml on top of this file.
+
+name: shifts-tool
+
+services:
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    command: >
+      sh -c "corepack enable &&
+             pnpm install --frozen-lockfile &&
+             pnpm run bootstrap &&
+             pnpm dev"
+    ports:
+      - '127.0.0.1:3000:3000'
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      S3_ENDPOINT: http://storage:9000
+      S3_ACCESS_KEY: ${STORAGE_ACCESS_KEY}
+      S3_SECRET_KEY: ${STORAGE_SECRET_KEY}
+      INGEST_URL: http://ingest:8000
+      CONTENT_DIR: /content
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+    volumes:
+      - ./web:/app
+      - ./content:/content:ro
+      - web_node_modules:/app/node_modules
+      - web_next:/app/.next
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage:
+        condition: service_started
+      ingest:
+        condition: service_healthy
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # S3-compatible object storage. MinIO no longer publishes community images (Oct 2025),
+  # so the stack uses RustFS. The app only sees S3_* variables, so U of T can substitute
+  # their own S3-compatible service without code changes.
+  storage:
+    image: rustfs/rustfs:latest
+    command: /data
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY}
+      RUSTFS_ADDRESS: ':9000'
+      RUSTFS_CONSOLE_ENABLE: 'true'
+      RUSTFS_CONSOLE_ADDRESS: ':9001'
+    ports:
+      - '127.0.0.1:9000:9000'
+      - '127.0.0.1:9001:9001'
+    volumes:
+      - storage_data:/data
+
+  ingest:
+    build: ./ingest
+    environment:
+      INGEST_TOKEN: ${INGEST_TOKEN}
+      S3_ENDPOINT: http://storage:9000
+      S3_BUCKET: ${S3_BUCKET}
+      S3_ACCESS_KEY: ${STORAGE_ACCESS_KEY}
+      S3_SECRET_KEY: ${STORAGE_SECRET_KEY}
+    # Not published to the host: only the web container talks to it.
+    expose:
+      - '8000'
+
+volumes:
+  pgdata:
+  storage_data:
+  web_node_modules:
+  web_next:
