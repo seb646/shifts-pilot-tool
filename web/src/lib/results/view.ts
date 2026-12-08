@@ -88,7 +88,7 @@ export async function loadResultsView(
     return {
       key: s.sectionKey,
       name: SECTION_NAMES[s.sectionKey] ?? s.sectionKey,
-      number: String(index + 1).padStart(2, '0'),
+      number: String(index + 1),
       assessed: band != null,
       notAssessedReason: band ? null : detail.items?.length ? 'unsure_or_na' : 'not_shown',
       band,

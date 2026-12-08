@@ -2,28 +2,41 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import React from 'react'
 
-import { getCurrentUser, homeFor } from '@/lib/session'
+import { SurveyFrame } from '@/components/survey/SurveyFrame'
+import { getCurrentUser, getPayloadClient, homeFor } from '@/lib/session'
+import { journeySteps } from '@/lib/survey/steps'
+import { publishedSurvey } from '@/lib/survey/versions'
 import { SignupForm } from './SignupForm'
 
-export const metadata = { title: 'Create an account · SHIFTS Tool' }
+export const metadata = { title: 'Join the study · SHIFTS Tool' }
 
+/** Step 1 of the survey: joining the study creates the account the answers are saved to. */
 export default async function SignupPage() {
   const user = await getCurrentUser()
   if (user) redirect(homeFor(user))
+  const tree = await publishedSurvey(await getPayloadClient())
+  const steps = journeySteps(tree)
+
   return (
-    <div className="page-form">
-      <section className="card" aria-labelledby="signup-heading">
-        <p className="kicker">Create your account</p>
-        <h1 id="signup-heading">Join the SHIFTS study</h1>
-        <p>
-          You don’t need an email address, and we don’t ask for your name. Keep your username and
-          password somewhere safe so you can come back to your results.
+    <SurveyFrame
+      steps={steps.map((label, i) => ({
+        key: `step-${i}`,
+        label,
+        state: i === 0 ? 'current' : 'todo',
+      }))}
+    >
+      <section className="survey-card" aria-labelledby="signup-heading">
+        <p className="kicker">Step 1</p>
+        <h1 id="signup-heading">Get started</h1>
+        <p className="section-intro">
+          Your progress saves as you go, so you can stop and finish later. We don’t ask for your
+          name or email: just a username and password you’ll remember.
         </p>
         <SignupForm />
-        <p className="card__footer">
-          Already have an account? <Link href="/login">Sign in</Link>
-        </p>
       </section>
-    </div>
+      <p className="survey-footer">
+        Already have an account? <Link href="/login">Sign in</Link>
+      </p>
+    </SurveyFrame>
   )
 }

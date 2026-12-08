@@ -33,6 +33,10 @@ services:
     volumes:
       - ./web:/app
       - ./content:/content:ro
+      # The library spreadsheets and PDFs, for `pnpm library:import --files /library`.
+      - ./ingest/documents:/library:ro
+      # Reports written by the library scripts (library-import.md, library-status.md, …).
+      - ./docs:/docs
       - web_node_modules:/app/node_modules
       - web_next:/app/.next
     depends_on:
@@ -77,14 +81,12 @@ services:
     volumes:
       - storage_data:/data
 
+  # Text extraction. The app sends it file bytes, so it needs no storage credentials.
   ingest:
     build: ./ingest
     environment:
       INGEST_TOKEN: ${INGEST_TOKEN}
-      S3_ENDPOINT: http://storage:9000
-      S3_BUCKET: ${S3_BUCKET}
-      S3_ACCESS_KEY: ${STORAGE_ACCESS_KEY}
-      S3_SECRET_KEY: ${STORAGE_SECRET_KEY}
+      INGEST_WORKERS: ${INGEST_WORKERS:-2}
     # Not published to the host: only the web container talks to it.
     expose:
       - '8000'

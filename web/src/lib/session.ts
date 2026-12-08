@@ -19,5 +19,5 @@ export async function clientIp(): Promise<string> {
   return h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown'
 }
 
-export const homeFor = (user: Pick<User, 'role'>) =>
-  user.role === 'participant' ? '/survey' : '/admin'
+export const homeFor = (user: Pick<User, 'role' | 'mustChangePassword'>) =>
+  user.role !== 'participant' ? '/admin' : user.mustChangePassword ? '/change-password' : '/survey'

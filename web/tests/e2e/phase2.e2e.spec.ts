@@ -87,7 +87,7 @@ test.describe('survey paths', () => {
     // Phase 3: every answer was “I do this sometimes”, so every area is Progressing (60%).
     const results = page.getByRole('table', { name: 'Your level in each research area' })
     await expect(results.getByRole('row')).toHaveCount(6) // header + 5 areas
-    await expect(results.getByText('Progressing')).toHaveCount(5)
+    await expect(results.locator('tbody').getByText('Progressing')).toHaveCount(5)
     await expect(page.getByText('You are consistent in strength across areas.')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Share your successes' })).toHaveCount(0)
     await expectNoSeriousAxeViolations(page)
@@ -103,7 +103,7 @@ test.describe('survey paths', () => {
     await page.getByRole('button', { name: 'Sign out' }).click()
     await logIn(page, username)
     await expect(page).toHaveURL(/\/results$/)
-    await expect(results.getByText('Progressing')).toHaveCount(5)
+    await expect(results.locator('tbody').getByText('Progressing')).toHaveCount(5)
   })
 
   test('Medicine and Engineering participant sees both subsections, gated by I.3 and I.5', async ({
@@ -243,7 +243,7 @@ test.describe('keyboard', () => {
       await expect(question(page, key).getByLabel('Yes', { exact: true })).toBeChecked()
     }
     // Submit the page with Enter on the Next button.
-    await page.getByRole('button', { name: 'Next section' }).focus()
+    await page.getByRole('button', { name: /^Next: / }).focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/survey\/team$/)
 
@@ -302,7 +302,7 @@ test.describe('admin', () => {
     await page.goto('/admin/login')
     await page.getByLabel('Username').fill(process.env.SEED_ADMIN_USERNAME!)
     await page.getByLabel('Password').fill(process.env.SEED_ADMIN_PASSWORD!)
-    await page.getByRole('button', { name: 'Login' }).click()
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     await page.waitForURL(/\/admin$/)
     const admin = await adminApi()
     const versions = await (

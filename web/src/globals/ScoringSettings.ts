@@ -17,9 +17,9 @@ const recomputeHandler: PayloadHandler = async (req) => {
 /** Scoring options from the Build Plan's "Decisions" (both await the SHIFTS team's sign-off). */
 export const ScoringSettings: GlobalConfig = {
   slug: 'scoring-settings',
-  label: 'Scoring settings',
+  label: 'Scoring',
   admin: {
-    group: 'Survey content',
+    group: 'Survey',
     description:
       'Changing these doesn’t change stored scores by itself: save, then click “Recompute all scores”.',
     components: {

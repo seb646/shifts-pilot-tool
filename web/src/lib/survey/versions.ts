@@ -299,3 +299,9 @@ export async function getPublishedVersionId(payload: Payload): Promise<number | 
   })
   return found.docs[0]?.id ?? null
 }
+
+/** The published survey, for pages shown before a participant has a response (or null). */
+export async function publishedSurvey(payload: Payload): Promise<SurveyTree | null> {
+  const versionId = await getPublishedVersionId(payload)
+  return versionId == null ? null : loadSurveyTree(payload, versionId)
+}

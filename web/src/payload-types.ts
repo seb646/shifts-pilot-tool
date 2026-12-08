@@ -67,36 +67,44 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    'survey-versions': SurveyVersion;
-    'survey-sections': SurveySection;
-    'survey-questions': SurveyQuestion;
     responses: Response;
-    answers: Answer;
-    scores: Score;
     users: User;
     'signup-codes': SignupCode;
     'withdrawal-requests': WithdrawalRequest;
+    'survey-versions': SurveyVersion;
+    'survey-sections': SurveySection;
+    'survey-questions': SurveyQuestion;
+    documents: Document;
     'audit-log': AuditLog;
+    chunks: Chunk;
+    scores: Score;
+    reports: Report;
+    answers: Answer;
     media: Media;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
-    'survey-versions': SurveyVersionsSelect<false> | SurveyVersionsSelect<true>;
-    'survey-sections': SurveySectionsSelect<false> | SurveySectionsSelect<true>;
-    'survey-questions': SurveyQuestionsSelect<false> | SurveyQuestionsSelect<true>;
     responses: ResponsesSelect<false> | ResponsesSelect<true>;
-    answers: AnswersSelect<false> | AnswersSelect<true>;
-    scores: ScoresSelect<false> | ScoresSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'signup-codes': SignupCodesSelect<false> | SignupCodesSelect<true>;
     'withdrawal-requests': WithdrawalRequestsSelect<false> | WithdrawalRequestsSelect<true>;
+    'survey-versions': SurveyVersionsSelect<false> | SurveyVersionsSelect<true>;
+    'survey-sections': SurveySectionsSelect<false> | SurveySectionsSelect<true>;
+    'survey-questions': SurveyQuestionsSelect<false> | SurveyQuestionsSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
+    chunks: ChunksSelect<false> | ChunksSelect<true>;
+    scores: ScoresSelect<false> | ScoresSelect<true>;
+    reports: ReportsSelect<false> | ReportsSelect<true>;
+    answers: AnswersSelect<false> | AnswersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -108,10 +116,12 @@ export interface Config {
   globals: {
     'scoring-settings': ScoringSetting;
     'results-content': ResultsContent;
+    'withdrawal-settings': WithdrawalSetting;
   };
   globalsSelect: {
     'scoring-settings': ScoringSettingsSelect<false> | ScoringSettingsSelect<true>;
     'results-content': ResultsContentSelect<false> | ResultsContentSelect<true>;
+    'withdrawal-settings': WithdrawalSettingsSelect<false> | WithdrawalSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -119,7 +129,14 @@ export interface Config {
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      ingestDocument: TaskIngestDocument;
+      generateReport: TaskGenerateReport;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -138,6 +155,122 @@ export interface UserAuthOperations {
   unlock: {
     username: string;
   };
+}
+/**
+ * Open a response to see its answers, scores and report. Exports use participant IDs, never usernames, and each one is recorded in the audit log.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "responses".
+ */
+export interface Response {
+  id: number;
+  /**
+   * Empty once the participant withdrew and the response was anonymized.
+   */
+  user?: (number | null) | User;
+  /**
+   * P-0030 for a linked account; A-… once anonymized.
+   */
+  participantId?: string | null;
+  /**
+   * From the signup code.
+   */
+  cohort?: string | null;
+  /**
+   * From I.1, set on submit.
+   */
+  institution?: ('uoft' | 'york' | 'other') | null;
+  surveyVersion: number | SurveyVersion;
+  status: 'in_progress' | 'submitted';
+  startedAt: string;
+  submittedAt?: string | null;
+  /**
+   * Where the participant was, so they can resume.
+   */
+  lastSectionKey?: string | null;
+  anonymizedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Participants sign up with a signup code. Usernames should be pseudonymous; no names or emails are collected.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  role: 'admin' | 'researcher' | 'participant';
+  status: 'active' | 'withdrawal_requested' | 'withdrawn';
+  /**
+   * The code this participant signed up with.
+   */
+  signupCode?: (number | null) | SignupCode;
+  /**
+   * Copied from the signup code at signup.
+   */
+  cohort?: string | null;
+  /**
+   * Set from survey question I.1 when the participant submits.
+   */
+  institution?: ('uoft' | 'york' | 'other') | null;
+  /**
+   * Set by “Set temporary password” and bulk creation. Cleared when the participant chooses a new one.
+   */
+  mustChangePassword?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  email?: string | null;
+  username: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * Show a code on screen in a session; participants enter it to create an account.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "signup-codes".
+ */
+export interface SignupCode {
+  id: number;
+  /**
+   * e.g., PILOT-0227
+   */
+  code: string;
+  /**
+   * For the team, e.g. "U of T EEB workshop, Jan 14".
+   */
+  label?: string | null;
+  /**
+   * Copied onto each participant who signs up with this code.
+   */
+  cohort?: string | null;
+  /**
+   * Leave empty for no expiry.
+   */
+  expiresAt?: string | null;
+  /**
+   * Leave empty for unlimited.
+   */
+  maxUses?: number | null;
+  useCount: number;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Only one version is published at a time. Published and archived versions are locked: duplicate one as a draft to edit it, then publish the draft.
@@ -167,6 +300,43 @@ export interface SurveyVersion {
   /**
    * Internal notes on what changed in this version. Not shown to participants.
    */
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Data-removal requests filed by participants. Open a request to see what will be removed, then complete it. Each completed withdrawal is recorded in the audit log.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "withdrawal-requests".
+ */
+export interface WithdrawalRequest {
+  id: number;
+  /**
+   * Kept after the account is removed.
+   */
+  participantId?: string | null;
+  /**
+   * Empty once the withdrawal is completed and the account removed.
+   */
+  user?: (number | null) | User;
+  requestedAt: string;
+  status: 'open' | 'completed';
+  completedBy?: (number | null) | User;
+  completedAt?: string | null;
+  outcome?: ('deleted' | 'anonymized') | null;
+  /**
+   * Counts of what was removed or anonymized.
+   */
+  removed?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   notes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -358,121 +528,68 @@ export interface SurveyQuestion {
   createdAt: string;
 }
 /**
- * “Reset response” deletes the answers so the participant can start again on the current published version.
+ * Each document is extracted, split into chunks and embedded for AI feedback. Filter by Status to find failures; Retry processes a document again. Deleting a document deletes its chunks.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "responses".
+ * via the `definition` "documents".
  */
-export interface Response {
+export interface Document {
   id: number;
-  user: number | User;
-  surveyVersion: number | SurveyVersion;
-  status: 'in_progress' | 'submitted';
-  startedAt: string;
-  submittedAt?: string | null;
+  title: string;
   /**
-   * Where the participant was, so they can resume.
+   * A web page is fetched from its URL unless a saved PDF of it is attached.
    */
-  lastSectionKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Participants sign up with a signup code. Usernames should be pseudonymous; no names or emails are collected.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  role: 'admin' | 'researcher' | 'participant';
-  status: 'active' | 'withdrawal_requested' | 'withdrawn';
+  type: 'pdf' | 'web';
   /**
-   * The code this participant signed up with.
+   * Link shown in the reference list.
    */
-  signupCode?: (number | null) | SignupCode;
+  sourceUrl?: string | null;
+  authors?: string | null;
+  year?: number | null;
+  doi?: string | null;
+  publication?: string | null;
   /**
-   * Copied from the signup code at signup.
+   * Searched first for feedback in these areas. Leave empty for whole-library only.
    */
-  cohort?: string | null;
+  areas?: ('team' | 'design' | 'data' | 'dissemination' | 'grants')[] | null;
   /**
-   * Set from survey question I.1 once the survey is built (Phase 2).
+   * Institution policy: only shown to that institution’s participants.
    */
-  institution?: ('uoft' | 'york' | 'other') | null;
-  updatedAt: string;
-  createdAt: string;
-  email?: string | null;
-  username: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * Show a code on screen in a session; participants enter it to create an account.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "signup-codes".
- */
-export interface SignupCode {
-  id: number;
+  institution?: ('uoft' | 'york') | null;
+  licence?: ('open_access' | 'tdm' | 'cc_by') | null;
   /**
-   * Case doesn’t matter; stored in capitals.
+   * Kept in the library but never retrieved or cited.
    */
-  code: string;
+  excluded?: boolean | null;
+  exclusionReason?: string | null;
+  status: 'pending' | 'parsed' | 'embedded' | 'failed';
   /**
-   * For the team, e.g. "U of T EEB workshop, Jan 14".
+   * Why processing failed. Fix the cause, then click Retry.
    */
-  label?: string | null;
+  error?: string | null;
+  processingStartedAt?: string | null;
   /**
-   * Copied onto each participant who signs up with this code.
+   * From the spreadsheet (DOI, URL or title). Re-imports update this document.
    */
-  cohort?: string | null;
+  sourceId?: string | null;
+  pageCount?: number | null;
+  chunkCount?: number | null;
+  embeddingModel?: string | null;
+  processedAt?: string | null;
   /**
-   * Leave empty for no expiry.
+   * When the web page was last downloaded.
    */
-  expiresAt?: string | null;
+  fetchedAt?: string | null;
+  extractedTitle?: string | null;
   /**
-   * Leave empty for unlimited.
+   * SHA-256 of the uploaded file.
    */
-  maxUses?: number | null;
-  useCount: number;
-  active?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Read-only. Matrix rows are stored individually, e.g. II.3.b.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "answers".
- */
-export interface Answer {
-  id: number;
-  response: number | Response;
-  question: number | SurveyQuestion;
+  contentHash?: string | null;
   /**
-   * Question key, plus the row key for matrices (II.3.b).
+   * SHA-256 of the extracted text.
    */
-  answerKey: string;
-  questionKey: string;
-  itemKey?: string | null;
-  /**
-   * A scale or option value, or a list of values for multiple choice.
-   */
-  value:
+  textHash?: string | null;
+  extractionStats?:
     | {
         [k: string]: unknown;
       }
@@ -481,6 +598,68 @@ export interface Answer {
     | number
     | boolean
     | null;
+  itemType?: string | null;
+  origin?: string | null;
+  importNotes?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Written automatically. Entries cannot be edited or deleted.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-log".
+ */
+export interface AuditLog {
+  id: number;
+  at: string;
+  actor?: (number | null) | User;
+  /**
+   * Username at the time, or "signup"/"system".
+   */
+  actorLabel?: string | null;
+  action: string;
+  targetCollection: string;
+  targetId: string;
+  details?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Read-only. The passages retrieval searches, in document order. Useful for spot-checking extraction.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chunks".
+ */
+export interface Chunk {
+  id: number;
+  document: number | Document;
+  ordinal: number;
+  page?: number | null;
+  pageEnd?: number | null;
+  heading?: string | null;
+  text: string;
+  tokenCount?: number | null;
+  embeddingModel?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -533,40 +712,88 @@ export interface Score {
   createdAt: string;
 }
 /**
- * Data-removal requests filed by participants.
+ * AI feedback for each submitted response, with the passages each part was given. Regenerate replaces a report (for example after changing the prompt or model).
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "withdrawal-requests".
+ * via the `definition` "reports".
  */
-export interface WithdrawalRequest {
+export interface Report {
   id: number;
-  user: number | User;
-  requestedAt: string;
-  status: 'open' | 'completed';
-  completedBy?: (number | null) | User;
-  completedAt?: string | null;
-  notes?: string | null;
+  response: number | Response;
+  status: 'queued' | 'generating' | 'ready' | 'failed';
+  error?: string | null;
+  attempts?: number | null;
+  queuedAt?: string | null;
+  startedAt?: string | null;
+  generatedAt?: string | null;
+  generationModel?: string | null;
+  rerankModel?: string | null;
+  embeddingModel?: string | null;
+  promptVersion?: string | null;
+  /**
+   * Billed by Cohere, all calls.
+   */
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  content?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  retrieval?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  retrievedChunkIds?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  warnings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Written automatically. Entries cannot be edited or deleted.
+ * Read-only. Matrix rows are stored individually, e.g. II.3.b.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "audit-log".
+ * via the `definition` "answers".
  */
-export interface AuditLog {
+export interface Answer {
   id: number;
-  at: string;
-  actor?: (number | null) | User;
+  response: number | Response;
+  question: number | SurveyQuestion;
   /**
-   * Username at the time, or "signup"/"system".
+   * Question key, plus the row key for matrices (II.3.b).
    */
-  actorLabel?: string | null;
-  action: string;
-  targetCollection: string;
-  targetId: string;
-  details?:
+  answerKey: string;
+  questionKey: string;
+  itemKey?: string | null;
+  /**
+   * A scale or option value, or a list of values for multiple choice.
+   */
+  value:
     | {
         [k: string]: unknown;
       }
@@ -585,6 +812,7 @@ export interface AuditLog {
 export interface Media {
   id: number;
   alt?: string | null;
+  prefix?: string | null;
   _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -617,34 +845,106 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: number;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'ingestDocument' | 'generateReport';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'ingestDocument' | 'generateReport') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'survey-versions';
-        value: number | SurveyVersion;
-      } | null)
-    | ({
-        relationTo: 'survey-sections';
-        value: number | SurveySection;
-      } | null)
-    | ({
-        relationTo: 'survey-questions';
-        value: number | SurveyQuestion;
-      } | null)
-    | ({
         relationTo: 'responses';
         value: number | Response;
-      } | null)
-    | ({
-        relationTo: 'answers';
-        value: number | Answer;
-      } | null)
-    | ({
-        relationTo: 'scores';
-        value: number | Score;
       } | null)
     | ({
         relationTo: 'users';
@@ -659,8 +959,40 @@ export interface PayloadLockedDocument {
         value: number | WithdrawalRequest;
       } | null)
     | ({
+        relationTo: 'survey-versions';
+        value: number | SurveyVersion;
+      } | null)
+    | ({
+        relationTo: 'survey-sections';
+        value: number | SurveySection;
+      } | null)
+    | ({
+        relationTo: 'survey-questions';
+        value: number | SurveyQuestion;
+      } | null)
+    | ({
+        relationTo: 'documents';
+        value: number | Document;
+      } | null)
+    | ({
         relationTo: 'audit-log';
         value: number | AuditLog;
+      } | null)
+    | ({
+        relationTo: 'chunks';
+        value: number | Chunk;
+      } | null)
+    | ({
+        relationTo: 'scores';
+        value: number | Score;
+      } | null)
+    | ({
+        relationTo: 'reports';
+        value: number | Report;
+      } | null)
+    | ({
+        relationTo: 'answers';
+        value: number | Answer;
       } | null)
     | ({
         relationTo: 'media';
@@ -707,6 +1039,86 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "responses_select".
+ */
+export interface ResponsesSelect<T extends boolean = true> {
+  user?: T;
+  participantId?: T;
+  cohort?: T;
+  institution?: T;
+  surveyVersion?: T;
+  status?: T;
+  startedAt?: T;
+  submittedAt?: T;
+  lastSectionKey?: T;
+  anonymizedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  role?: T;
+  status?: T;
+  signupCode?: T;
+  cohort?: T;
+  institution?: T;
+  mustChangePassword?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  username?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "signup-codes_select".
+ */
+export interface SignupCodesSelect<T extends boolean = true> {
+  code?: T;
+  label?: T;
+  cohort?: T;
+  expiresAt?: T;
+  maxUses?: T;
+  useCount?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "withdrawal-requests_select".
+ */
+export interface WithdrawalRequestsSelect<T extends boolean = true> {
+  participantId?: T;
+  user?: T;
+  requestedAt?: T;
+  status?: T;
+  completedBy?: T;
+  completedAt?: T;
+  outcome?: T;
+  removed?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -800,29 +1212,79 @@ export interface SurveyQuestionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "responses_select".
+ * via the `definition` "documents_select".
  */
-export interface ResponsesSelect<T extends boolean = true> {
-  user?: T;
-  surveyVersion?: T;
+export interface DocumentsSelect<T extends boolean = true> {
+  title?: T;
+  type?: T;
+  sourceUrl?: T;
+  authors?: T;
+  year?: T;
+  doi?: T;
+  publication?: T;
+  areas?: T;
+  institution?: T;
+  licence?: T;
+  excluded?: T;
+  exclusionReason?: T;
   status?: T;
-  startedAt?: T;
-  submittedAt?: T;
-  lastSectionKey?: T;
+  error?: T;
+  processingStartedAt?: T;
+  sourceId?: T;
+  pageCount?: T;
+  chunkCount?: T;
+  embeddingModel?: T;
+  processedAt?: T;
+  fetchedAt?: T;
+  extractedTitle?: T;
+  contentHash?: T;
+  textHash?: T;
+  extractionStats?: T;
+  itemType?: T;
+  origin?: T;
+  importNotes?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-log_select".
+ */
+export interface AuditLogSelect<T extends boolean = true> {
+  at?: T;
+  actor?: T;
+  actorLabel?: T;
+  action?: T;
+  targetCollection?: T;
+  targetId?: T;
+  details?: T;
   updatedAt?: T;
   createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "answers_select".
+ * via the `definition` "chunks_select".
  */
-export interface AnswersSelect<T extends boolean = true> {
-  response?: T;
-  question?: T;
-  answerKey?: T;
-  questionKey?: T;
-  itemKey?: T;
-  value?: T;
+export interface ChunksSelect<T extends boolean = true> {
+  document?: T;
+  ordinal?: T;
+  page?: T;
+  pageEnd?: T;
+  heading?: T;
+  text?: T;
+  tokenCount?: T;
+  embeddingModel?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -856,74 +1318,40 @@ export interface ScoresSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "reports_select".
  */
-export interface UsersSelect<T extends boolean = true> {
-  role?: T;
+export interface ReportsSelect<T extends boolean = true> {
+  response?: T;
   status?: T;
-  signupCode?: T;
-  cohort?: T;
-  institution?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  username?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "signup-codes_select".
- */
-export interface SignupCodesSelect<T extends boolean = true> {
-  code?: T;
-  label?: T;
-  cohort?: T;
-  expiresAt?: T;
-  maxUses?: T;
-  useCount?: T;
-  active?: T;
+  error?: T;
+  attempts?: T;
+  queuedAt?: T;
+  startedAt?: T;
+  generatedAt?: T;
+  generationModel?: T;
+  rerankModel?: T;
+  embeddingModel?: T;
+  promptVersion?: T;
+  inputTokens?: T;
+  outputTokens?: T;
+  content?: T;
+  retrieval?: T;
+  retrievedChunkIds?: T;
+  warnings?: T;
   updatedAt?: T;
   createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "withdrawal-requests_select".
+ * via the `definition` "answers_select".
  */
-export interface WithdrawalRequestsSelect<T extends boolean = true> {
-  user?: T;
-  requestedAt?: T;
-  status?: T;
-  completedBy?: T;
-  completedAt?: T;
-  notes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "audit-log_select".
- */
-export interface AuditLogSelect<T extends boolean = true> {
-  at?: T;
-  actor?: T;
-  actorLabel?: T;
-  action?: T;
-  targetCollection?: T;
-  targetId?: T;
-  details?: T;
+export interface AnswersSelect<T extends boolean = true> {
+  response?: T;
+  question?: T;
+  answerKey?: T;
+  questionKey?: T;
+  itemKey?: T;
+  value?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -933,6 +1361,7 @@ export interface AuditLogSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
   _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -953,6 +1382,37 @@ export interface MediaSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1048,6 +1508,18 @@ export interface ResultsContent {
   createdAt?: string | null;
 }
 /**
+ * Applies to withdrawals completed from now on. Keep it in line with the consent form. Backups and exports made before a withdrawal are not changed by either option.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "withdrawal-settings".
+ */
+export interface WithdrawalSetting {
+  id: number;
+  mode: 'delete' | 'anonymize';
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "scoring-settings_select".
  */
@@ -1093,6 +1565,16 @@ export interface ResultsContentSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "withdrawal-settings_select".
+ */
+export interface WithdrawalSettingsSelect<T extends boolean = true> {
+  mode?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -1100,6 +1582,32 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskIngestDocument".
+ */
+export interface TaskIngestDocument {
+  input: {
+    documentId: number;
+  };
+  output: {
+    status: string;
+    detail?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskGenerateReport".
+ */
+export interface TaskGenerateReport {
+  input: {
+    responseId: number;
+  };
+  output: {
+    status: string;
+    detail?: string | null;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

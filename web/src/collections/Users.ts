@@ -9,17 +9,23 @@ import {
   staffOnlyField,
 } from '@/access'
 import { auditHooks } from '@/hooks/audit'
+import { bulkCreateHandler, temporaryPasswordHandler } from '@/lib/admin/accountsAdmin'
 
 export const USERNAME_PATTERN = /^[a-z0-9][a-z0-9._-]{2,31}$/
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: 'Account', plural: 'Accounts' },
   admin: {
-    group: 'Accounts',
+    group: 'Pilot',
     useAsTitle: 'username',
     defaultColumns: ['username', 'role', 'status', 'cohort', 'createdAt'],
     description:
       'Participants sign up with a signup code. Usernames should be pseudonymous; no names or emails are collected.',
+    components: {
+      Description: '/components/admin/AccountActions#AccountsDescription',
+      edit: { beforeDocumentControls: ['/components/admin/AccountActions#AccountActions'] },
+    },
   },
   auth: {
     loginWithUsername: {
@@ -55,6 +61,10 @@ export const Users: CollectionConfig = {
     ],
     ...auditHooks('users'),
   },
+  endpoints: [
+    { path: '/:id/temporary-password', method: 'post', handler: temporaryPasswordHandler },
+    { path: '/bulk-create', method: 'post', handler: bulkCreateHandler },
+  ],
   fields: [
     {
       name: 'role',
@@ -81,7 +91,7 @@ export const Users: CollectionConfig = {
         { label: 'Withdrawn', value: 'withdrawn' },
       ],
       access: { create: adminOnlyField, update: adminOnlyField },
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', components: { Cell: '/components/admin/StatusPill#StatusCell' } },
     },
     {
       name: 'signupCode',
@@ -107,7 +117,18 @@ export const Users: CollectionConfig = {
       access: { create: adminOnlyField, update: adminOnlyField },
       admin: {
         position: 'sidebar',
-        description: 'Set from survey question I.1 once the survey is built (Phase 2).',
+        description: 'Set from survey question I.1 when the participant submits.',
+      },
+    },
+    {
+      name: 'mustChangePassword',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Must change password at next sign-in',
+      access: { create: adminOnlyField, update: adminOnlyField },
+      admin: {
+        position: 'sidebar',
+        description: 'Set by “Set temporary password” and bulk creation. Cleared when the participant chooses a new one.',
       },
     },
   ],

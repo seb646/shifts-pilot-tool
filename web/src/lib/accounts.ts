@@ -1,3 +1,5 @@
+import { randomInt } from 'node:crypto'
+
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload, PayloadRequest } from 'payload'
 
@@ -14,7 +16,7 @@ export type SignupInput = {
   confirmPassword: string
 }
 
-export type FieldErrors = Partial<Record<keyof SignupInput | 'form', string>>
+export type FieldErrors = Partial<Record<keyof SignupInput | 'form' | 'consent', string>>
 
 export type SignupResult =
   { ok: true; user: User; username: string } | { ok: false; errors: FieldErrors }
@@ -40,6 +42,26 @@ export function validateSignupInput(input: SignupInput): FieldErrors {
   if (input.password !== input.confirmPassword)
     errors.confirmPassword = 'The two passwords don’t match.'
   return errors
+}
+
+/**
+ * An anonymous username to offer on the signup form, like "shifts-2137", that isn't taken yet.
+ * It's only a suggestion: signup checks again, so a name claimed in the meantime is refused
+ * there with the usual "taken" message.
+ */
+export async function suggestUsername(payload: Payload): Promise<string> {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    // Four digits normally; five if the four-digit names are getting crowded.
+    const digits = attempt < 10 ? randomInt(1000, 10000) : randomInt(10000, 100000)
+    const username = `shifts-${digits}`
+    const { totalDocs } = await payload.count({
+      collection: 'users',
+      where: { username: { equals: username } },
+      overrideAccess: true,
+    })
+    if (totalDocs === 0) return username
+  }
+  return `shifts-${randomInt(100000, 1000000)}`
 }
 
 type CodeRow = { id: number; cohort: string | null }

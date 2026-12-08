@@ -1,8 +1,10 @@
 'use server'
 
+import { after } from 'next/server'
 import { redirect } from 'next/navigation'
 
 import { surveyLockedFor } from '@/lib/accounts'
+import { runQueuedReports } from '@/lib/feedback/store'
 import { getCurrentUser, getPayloadClient } from '@/lib/session'
 import { questionAnchor, sectionHref } from '@/lib/survey/navigation'
 import {
@@ -54,7 +56,11 @@ export async function submitSurveyAction(_prev: SubmitState, form: FormData): Pr
     return { error: 'Tick the box to confirm you’re ready to submit.' }
   const payload = await getPayloadClient()
   const result = await submitResponse(payload, user)
-  if (result.ok) redirect('/results?submitted=1')
+  if (result.ok) {
+    // Start the feedback report now rather than at the next job tick (every 5 seconds).
+    after(() => runQueuedReports(payload).catch((err) => payload.logger.error({ msg: 'Report run failed', err })))
+    redirect('/results?submitted=1')
+  }
   return {
     error: result.error,
     missing: result.missing?.map((m) => ({

@@ -14,7 +14,7 @@ export const SurveyQuestions: CollectionConfig = {
   slug: 'survey-questions',
   labels: { singular: 'Question', plural: 'Questions' },
   admin: {
-    group: 'Survey content',
+    group: 'Survey',
     useAsTitle: 'key',
     defaultColumns: ['key', 'label', 'type', 'section', 'archived', 'order'],
     listSearchableFields: ['key', 'label', 'prompt'],
@@ -132,13 +132,13 @@ export const SurveyQuestions: CollectionConfig = {
           type: 'text',
           required: true,
           index: true,
-          admin: { width: '20%', description: 'e.g. II.3' },
+          admin: { width: '15%', description: 'e.g. II.3' },
         },
         {
           name: 'type',
           type: 'select',
           required: true,
-          admin: { width: '25%' },
+          admin: { width: '35%' },
           options: [
             { label: 'Single choice', value: 'single' },
             { label: 'Multiple choice', value: 'multi' },
@@ -163,7 +163,7 @@ export const SurveyQuestions: CollectionConfig = {
         {
           name: 'subsection',
           type: 'text',
-          admin: { width: '30%', description: 'Subsection key, if any' },
+          admin: { width: '25%', description: 'Subsection key, if any' },
         },
       ],
     },

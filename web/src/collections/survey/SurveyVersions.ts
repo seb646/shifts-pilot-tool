@@ -38,7 +38,7 @@ export const SurveyVersions: CollectionConfig = {
   slug: 'survey-versions',
   labels: { singular: 'Survey version', plural: 'Survey versions' },
   admin: {
-    group: 'Survey content',
+    group: 'Survey',
     useAsTitle: 'versionLabel',
     defaultColumns: ['versionLabel', 'status', 'publishedAt', 'updatedAt'],
     description:
@@ -142,6 +142,7 @@ export const SurveyVersions: CollectionConfig = {
         { label: 'Archived', value: 'archived' },
       ],
       admin: {
+        components: { Cell: '/components/admin/StatusPill#StatusCell' },
         position: 'sidebar',
         readOnly: true,
         description: 'Change with the Publish button. Publishing archives the previous version.',

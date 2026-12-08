@@ -23,8 +23,7 @@ test.describe('signup codes', () => {
       const context = await browser.newContext()
       const page = await context.newPage()
       await signUp(page, code)
-      await expect(page).toHaveURL(/\/survey$/)
-      await expect(page.getByRole('heading', { name: 'About the SHIFTS Tool' })).toBeVisible()
+      await expect(page).toHaveURL(/\/survey\/intake$/)
       await context.close()
     }
 
@@ -58,7 +57,7 @@ test.describe('roles', () => {
     const other = await createUser(admin, 'participant')
     const { code } = await createCode(admin)
     await signUp(page, code)
-    await expect(page).toHaveURL(/\/survey$/)
+    await expect(page).toHaveURL(/\/survey\/intake$/)
 
     await page.goto('/admin')
     await expect(page.getByText(/unauthorized|not allowed/i).first()).toBeVisible()
@@ -101,7 +100,7 @@ test.describe('withdrawal', () => {
     const admin = await adminApi()
     const { code } = await createCode(admin)
     const username = await signUp(page, code)
-    await expect(page).toHaveURL(/\/survey$/)
+    await expect(page).toHaveURL(/\/survey\/intake$/)
 
     await page.getByRole('link', { name: 'Withdraw from the study' }).click()
     await page.getByRole('button', { name: 'Withdraw from the study' }).click()
@@ -140,13 +139,16 @@ test.describe('login', () => {
     const admin = await adminApi()
     const { code } = await createCode(admin)
     const username = await signUp(page, code, uniq('back-'))
-    await expect(page).toHaveURL(/\/survey$/)
+    await expect(page).toHaveURL(/\/survey\/intake$/)
     await page.getByRole('button', { name: 'Sign out' }).click()
     await expect(page.getByRole('status')).toContainText('signed out')
     await page.goto('/survey')
     await expect(page).toHaveURL(/\/login$/)
     await logIn(page, username)
-    await expect(page).toHaveURL(/\/survey$/)
+    await expect(page).toHaveURL(/\/survey\?welcome=1$/)
+    await expect(page.getByRole('heading', { name: 'You’re partway through the survey' })).toBeVisible()
+    await page.getByRole('link', { name: 'Resume survey' }).click()
+    await expect(page).toHaveURL(/\/survey\/intake$/)
   })
 })
 
@@ -157,7 +159,7 @@ test.describe('accessibility', () => {
       await expectNoSeriousAxeViolations(page)
     }
     await page.goto('/signup')
-    await page.getByRole('button', { name: 'Create account' }).click()
+    await page.getByRole('button', { name: 'Start the survey' }).click()
     await expect(errorSummary(page)).toBeVisible()
     await expectNoSeriousAxeViolations(page)
 

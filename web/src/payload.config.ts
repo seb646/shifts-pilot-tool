@@ -6,11 +6,15 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { userIsAdmin } from './access'
 import { AuditLog } from './collections/AuditLog'
+import { Chunks } from './collections/library/Chunks'
+import { Documents } from './collections/library/Documents'
 import { Media } from './collections/Media'
 import { SignupCodes } from './collections/SignupCodes'
 import { Users } from './collections/Users'
 import { Answers } from './collections/survey/Answers'
+import { Reports } from './collections/survey/Reports'
 import { Responses } from './collections/survey/Responses'
 import { Scores } from './collections/survey/Scores'
 import { SurveyQuestions } from './collections/survey/SurveyQuestions'
@@ -19,6 +23,13 @@ import { SurveyVersions } from './collections/survey/SurveyVersions'
 import { WithdrawalRequests } from './collections/WithdrawalRequests'
 import { ResultsContent } from './globals/ResultsContent'
 import { ScoringSettings } from './globals/ScoringSettings'
+import { WithdrawalSettings } from './globals/WithdrawalSettings'
+import { generateReportTask } from './jobs/generateReport'
+import { ingestDocumentTask } from './jobs/ingestDocument'
+import { adminTranslations, polishCollections, polishGlobals } from './lib/admin/polish'
+import { REPORT_QUEUE } from './lib/feedback/store'
+import { LIBRARY_PREFIX } from './lib/library/files'
+import { LIBRARY_QUEUE } from './lib/library/queue'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
@@ -36,21 +47,84 @@ export default buildConfig({
     meta: {
       titleSuffix: ' · SHIFTS Tool admin',
     },
+    // The mockups are light-only; the TIDE palette isn't tuned for dark mode.
+    theme: 'light',
+    // Short dates in lists and document headers ("Dec 7, 2026, 8:09 PM"), as in the mockups.
+    dateFormat: 'MMM d, yyyy, h:mm a',
+    components: {
+      providers: ['/components/admin/AdminFonts#AdminFonts'],
+      beforeNavLinks: [
+        '/components/admin/Brand#NavBrand',
+        '/components/admin/NavDashboardLink#NavDashboardLink',
+      ],
+      // Ends the System group; the record collections it lists have their sidebar group hidden.
+      afterNavLinks: ['/components/admin/NavDataTablesLink#NavDataTablesLink'],
+      // "Signed in as … / Log out" at the bottom of the sidebar, in place of Payload's icon.
+      logout: { Button: '/components/admin/NavFooter#NavFooter' },
+      afterLogin: ['/components/admin/Brand#LoginNote'],
+      graphics: {
+        Logo: '/components/admin/Brand#Logo',
+        Icon: '/components/admin/Brand#Icon',
+      },
+      views: {
+        dashboard: { Component: '/components/admin/Dashboard#Dashboard' },
+        bulkAccounts: {
+          Component: '/components/admin/BulkAccountsView#BulkAccountsView',
+          path: '/accounts/bulk',
+          meta: { title: 'Create accounts in bulk' },
+        },
+        dataTables: {
+          Component: '/components/admin/DataTablesView#DataTablesView',
+          path: '/data',
+          meta: { title: 'Data tables' },
+        },
+        libraryImport: {
+          Component: '/components/admin/LibraryImportView#LibraryImportView',
+          path: '/library/import',
+          meta: { title: 'Import library spreadsheet' },
+        },
+      },
+    },
   },
-  collections: [
-    SurveyVersions,
-    SurveySections,
-    SurveyQuestions,
+  // Order sets the admin sidebar: Pilot, Survey, Library, System. The "Data tables" group
+  // (Chunks onwards) is hidden in the sidebar and listed on /admin/data instead.
+  collections: polishCollections([
     Responses,
-    Answers,
-    Scores,
     Users,
     SignupCodes,
     WithdrawalRequests,
+    SurveyVersions,
+    SurveySections,
+    SurveyQuestions,
+    Documents,
     AuditLog,
+    Chunks,
+    Scores,
+    Reports,
+    Answers,
     Media,
-  ],
-  globals: [ScoringSettings, ResultsContent],
+  ]),
+  globals: polishGlobals([ScoringSettings, ResultsContent, WithdrawalSettings]),
+  i18n: { translations: adminTranslations },
+  jobs: {
+    tasks: [ingestDocumentTask, generateReportTask],
+    // Jobs run in the app server. Feedback reports: checked every 5 seconds (submitting also
+    // starts one straight away). Library documents: a couple at a time every 10 seconds; set
+    // LIBRARY_AUTORUN=false to leave them to `pnpm library:work`. JOBS_AUTORUN=false stops both.
+    autoRun: [
+      { cron: '*/5 * * * * *', queue: REPORT_QUEUE, limit: 2 },
+      ...(process.env.LIBRARY_AUTORUN !== 'false'
+        ? [{ cron: '*/10 * * * * *', queue: LIBRARY_QUEUE, limit: 2 }]
+        : []),
+    ],
+    shouldAutoRun: () => process.env.JOBS_AUTORUN !== 'false',
+    deleteJobOnComplete: true,
+    access: {
+      queue: ({ req }) => userIsAdmin(req.user as never),
+      run: ({ req }) => userIsAdmin(req.user as never),
+      cancel: ({ req }) => userIsAdmin(req.user as never),
+    },
+  },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -69,7 +143,10 @@ export default buildConfig({
   plugins: [
     s3Storage({
       enabled: s3Configured,
-      collections: { media: true },
+      // Add the plugin's columns (prefix, _objectKey) even without S3, so the database schema
+      // and migrations are the same in every environment.
+      alwaysInsertFields: true,
+      collections: { media: true, documents: { prefix: LIBRARY_PREFIX } },
       bucket: process.env.S3_BUCKET || '',
       config: {
         endpoint: process.env.S3_ENDPOINT,

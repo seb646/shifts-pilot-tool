@@ -25,7 +25,16 @@
     "bucket": "tsx src/seed/ensureBucket.ts",
     "bootstrap": "pnpm migrate && pnpm bucket && pnpm seed && pnpm seed:survey && pnpm seed:results",
     "seed:survey": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/seedSurvey.ts",
-    "seed:results": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/seedResults.ts"
+    "seed:results": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/seedResults.ts",
+    "library:import": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/libraryImport.ts --",
+    "library:work": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/libraryWork.ts --",
+    "library:embed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/libraryEmbed.ts --",
+    "library:report": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/libraryReport.ts --",
+    "library:retrieval-test": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/retrievalTest.ts --",
+    "library:export": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/libraryExport.ts --",
+    "library:restore": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/libraryRestore.ts --",
+    "feedback:review-set": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/reviewSet.ts --",
+    "feedback:regenerate": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/regenerate.ts --"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1185.0",
@@ -37,12 +46,15 @@
     "@payloadcms/storage-s3": "3.94.2",
     "@payloadcms/ui": "3.94.2",
     "cross-env": "^7.0.3",
+    "csv-parse": "^7.0.3",
     "dotenv": "16.4.7",
+    "fflate": "^0.8.4",
     "graphql": "^16.8.1",
     "next": "16.4.6",
     "payload": "3.94.2",
     "react": "19.2.9",
     "react-dom": "19.2.9",
+    "read-excel-file": "^9.3.25",
     "sharp": "0.35.4",
     "yaml": "^2.9.1"
   },

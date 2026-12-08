@@ -21,24 +21,35 @@ export type QuestionProps = {
   /** Matrix rows to show (already filtered by their display conditions). */
   items: SurveyItem[]
   onChange: OnChange
+  /** Position within the section as shown to participants (1, 2, 3…). */
+  number?: number
 }
 
 const domId = (...parts: string[]) => parts.join('-').replace(/[^A-Za-z0-9_-]+/g, '-')
 
-function Legend({ question }: { question: SurveyQuestion }) {
+function Legend({ question, number }: { question: SurveyQuestion; number?: number }) {
   const showLabel = question.label && question.label !== question.prompt
   return (
     <legend className="question__legend">
-      <span className="question__key">{question.key}</span>{' '}
+      <span className="question__key">{number != null ? `${number}.` : question.key}</span>{' '}
+      {/* A short prompt that is its own label ("Institution") reads as the label, in bold. */}
       {showLabel && <strong>{question.label}: </strong>}
-      {question.prompt}
+      {showLabel ? question.prompt : <strong>{question.prompt}</strong>}
       {question.optional && <span className="question__optional"> (optional)</span>}
     </legend>
   )
 }
 
 /** All citations for a question, including those on its matrix rows, behind one toggle. */
-function Sources({ question, items }: { question: SurveyQuestion; items: SurveyItem[] }) {
+function Sources({
+  question,
+  items,
+  number,
+}: {
+  question: SurveyQuestion
+  items: SurveyItem[]
+  number?: number
+}) {
   const own = question.citations ?? []
   const rows = items.filter((i) => i.citations?.length)
   if (!own.length && !rows.length) return null
@@ -59,7 +70,7 @@ function Sources({ question, items }: { question: SurveyQuestion; items: SurveyI
   return (
     <details className="sources">
       <summary>
-        Sources<span className="visually-hidden"> for question {question.key}</span>
+        Sources<span className="visually-hidden"> for question {number ?? question.key}</span>
       </summary>
       <ul>
         {own.length > 0 && <li>{join(own)}</li>}
@@ -206,7 +217,7 @@ function Matrix({ question, answers, items, onChange }: QuestionProps) {
 }
 
 export function Question(props: QuestionProps) {
-  const { question, answers, items, onChange } = props
+  const { question, answers, items, onChange, number } = props
   const helpId = domId('help', question.key)
   const value = answers[question.key]
 
@@ -251,11 +262,11 @@ export function Question(props: QuestionProps) {
   return (
     <div className={`question question--${question.type}`} id={questionAnchor(question.key)}>
       <fieldset aria-describedby={question.helpText ? helpId : undefined}>
-        <Legend question={question} />
+        <Legend question={question} number={number} />
         <Help question={question} id={helpId} />
         {body}
       </fieldset>
-      <Sources question={question} items={items} />
+      <Sources question={question} items={items} number={number} />
     </div>
   )
 }

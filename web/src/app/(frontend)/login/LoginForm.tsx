@@ -30,7 +30,7 @@ export function LoginForm() {
         required
       />
       <button type="submit" disabled={pending} aria-disabled={pending}>
-        {pending ? 'Signing in…' : 'Sign in'}
+        {pending ? 'Signing in…' : 'Sign in and continue'}
       </button>
     </form>
   )

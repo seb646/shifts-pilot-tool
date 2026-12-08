@@ -33,14 +33,14 @@ export function SubmitForm() {
           ) : null}
         </div>
       )}
-      <div className="checkbox">
+      <div className="checkbox checkbox--boxed">
         <input type="checkbox" id="confirm" name="confirm" value="yes" />
         <label htmlFor="confirm">
           I’ve reviewed my answers and I’m ready to submit. I understand I can’t change them
           afterwards.
         </label>
       </div>
-      <button type="submit" disabled={pending} aria-disabled={pending}>
+      <button type="submit" className="button--accent" disabled={pending} aria-disabled={pending}>
         {pending ? 'Submitting…' : 'Submit my answers'}
       </button>
     </form>

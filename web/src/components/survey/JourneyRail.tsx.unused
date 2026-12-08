@@ -1,0 +1,33 @@
+import React from 'react'
+
+/**
+ * Static progress rail for steps outside the survey sections (joining the study). Mirrors the
+ * survey's own rail so account creation reads as the survey's first step.
+ */
+export function JourneyRail({ steps, current }: { steps: string[]; current: number }) {
+  // Review isn't counted as a step of its own in the survey's "x of y".
+  const total = steps.length - 1
+  return (
+    <aside className="survey-progress">
+      <nav aria-label="Survey steps">
+        <p className="eyebrow" aria-hidden="true">
+          Progress · {current + 1} of {total}
+        </p>
+        <div className="progress-bar" aria-hidden="true">
+          <span style={{ width: `${Math.round(((current + 1) / total) * 100)}%` }} />
+        </div>
+        <ol>
+          {steps.map((label, i) => (
+            <li key={label} className={i === current ? 'is-current' : i < current ? 'is-done' : undefined}>
+              <span aria-current={i === current ? 'step' : undefined}>
+                {label}
+                {i < current && <span className="visually-hidden"> (complete)</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <p className="hint">Your answers save as you go, so you can stop and finish later.</p>
+    </aside>
+  )
+}

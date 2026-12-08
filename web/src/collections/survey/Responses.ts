@@ -1,7 +1,9 @@
-import type { CollectionConfig, PayloadHandler } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionConfig, PayloadHandler } from 'payload'
 
 import { isAdmin, nobody, staffOrOwnResponse, userIsAdmin } from '@/access'
 import { auditHooks } from '@/hooks/audit'
+import { exportHandler } from '@/lib/admin/exports'
+import { participantIdFor } from '@/lib/participants'
 import { resetResponse } from '@/lib/survey/responses'
 
 const audit = auditHooks('responses')
@@ -16,18 +18,38 @@ const resetHandler: PayloadHandler = async (req) => {
     : Response.json({ ok: false, message: 'Response not found.' }, { status: 404 })
 }
 
+/** New responses get the participant ID and the account's cohort, so exports never need usernames. */
+const stampParticipant: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
+  if (operation !== 'create' || data.user == null) return data
+  const userId = typeof data.user === 'object' ? data.user.id : data.user
+  data.participantId ??= participantIdFor(userId)
+  if (data.cohort === undefined) {
+    const user = await req.payload
+      .findByID({ collection: 'users', id: userId, depth: 0, overrideAccess: true, req })
+      .catch(() => null)
+    data.cohort = user?.cohort ?? null
+  }
+  return data
+}
+
 /** One per participant while retakes are off. Written by participant server actions. */
 export const Responses: CollectionConfig = {
   slug: 'responses',
   labels: { singular: 'Response', plural: 'Responses' },
   admin: {
-    group: 'Survey data',
-    useAsTitle: 'id',
-    defaultColumns: ['id', 'user', 'surveyVersion', 'status', 'startedAt', 'submittedAt'],
+    group: 'Pilot',
+    useAsTitle: 'participantId',
+    defaultColumns: ['participantId', 'cohort', 'institution', 'status', 'submittedAt', 'surveyVersion'],
     description:
-      '“Reset response” deletes the answers so the participant can start again on the current published version.',
+      'Open a response to see its answers, scores and report. Exports use participant IDs, never usernames, and each one is recorded in the audit log.',
     components: {
-      edit: { beforeDocumentControls: ['/components/admin/ResponseActions#ResponseActions'] },
+      beforeListTable: ['/components/admin/ResponseExports#ResponseExports'],
+      views: {
+        edit: {
+          // The read-only response viewer replaces the field form (responses are never edited).
+          default: { Component: '/components/admin/ResponseViewer#ResponseViewer' },
+        },
+      },
     },
   },
   defaultSort: '-startedAt',
@@ -38,19 +60,64 @@ export const Responses: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    beforeChange: [stampParticipant],
     afterChange: audit.afterChange,
     // Answers are removed by the database (ON DELETE CASCADE).
     afterDelete: audit.afterDelete,
   },
-  endpoints: [{ path: '/:id/reset', method: 'post', handler: resetHandler }],
+  endpoints: [
+    { path: '/:id/reset', method: 'post', handler: resetHandler },
+    // Registered before /:id routes would match "export" as an id.
+    { path: '/export', method: 'get', handler: exportHandler },
+  ],
   fields: [
     {
       name: 'user',
       type: 'relationship',
       relationTo: 'users',
-      required: true,
       unique: true,
       index: true,
+      admin: { description: 'Empty once the participant withdrew and the response was anonymized.' },
+    },
+    {
+      name: 'participantId',
+      label: 'Participant ID',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: { readOnly: true, description: 'P-0030 for a linked account; A-… once anonymized.' },
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'cohort',
+          type: 'text',
+          index: true,
+          admin: {
+            readOnly: true,
+            width: '50%',
+            description: 'From the signup code.',
+            components: { Cell: '/components/admin/Cells#PlainCell' },
+          },
+        },
+        {
+          name: 'institution',
+          type: 'select',
+          index: true,
+          options: [
+            { label: 'University of Toronto', value: 'uoft' },
+            { label: 'York University', value: 'york' },
+            { label: 'Other', value: 'other' },
+          ],
+          admin: {
+            readOnly: true,
+            width: '50%',
+            description: 'From I.1, set on submit.',
+            components: { Cell: '/components/admin/Cells#InstitutionCell' },
+          },
+        },
+      ],
     },
     {
       name: 'surveyVersion',
@@ -69,7 +136,7 @@ export const Responses: CollectionConfig = {
         { label: 'In progress', value: 'in_progress' },
         { label: 'Submitted', value: 'submitted' },
       ],
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', components: { Cell: '/components/admin/StatusPill#StatusCell' } },
     },
     {
       name: 'startedAt',
@@ -79,6 +146,7 @@ export const Responses: CollectionConfig = {
     },
     {
       name: 'submittedAt',
+      label: 'Submitted',
       type: 'date',
       admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
     },
@@ -86,6 +154,11 @@ export const Responses: CollectionConfig = {
       name: 'lastSectionKey',
       type: 'text',
       admin: { position: 'sidebar', description: 'Where the participant was, so they can resume.' },
+    },
+    {
+      name: 'anonymizedAt',
+      type: 'date',
+      admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
     },
   ],
 }

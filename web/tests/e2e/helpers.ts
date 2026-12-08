@@ -47,7 +47,8 @@ export async function signUp(page: Page, code: string, username = uniq('p-')) {
   await page.getByLabel('Username').fill(username)
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByLabel('Confirm password').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel(/consent form/).check()
+  await page.getByRole('button', { name: 'Start the survey' }).click()
   return username
 }
 

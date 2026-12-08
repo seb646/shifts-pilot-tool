@@ -1,0 +1,2548 @@
+// SHIFTS admin theme: the Institutional direction from the design canvas (TIDE branding).
+// Navy #1a1a2e, magenta accent #bb016a, Montserrat headings, Nunito Sans text, a navy
+// sidebar, white cards on a light grey page. Payload's styles live in CSS layers, so these
+// unlayered rules win without !important. Fonts load through AdminFonts (self-hosted).
+
+$ink: #1a1a2e;
+$ink-2: #2c2c46;
+$ink-line: #3a3a55;
+$on-ink: #c8c8d6;
+$accent: #bb016a;
+$page: #f6f6f9;
+$line: #e2e2ea;
+$muted: #4e4e63;
+$heading: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif;
+$text: 'Nunito Sans Variable', 'Nunito Sans', system-ui, sans-serif;
+
+:root,
+html[data-theme='light'] {
+  --font-body: #{$text};
+  --style-radius-s: 4px;
+  --style-radius-m: 6px;
+  --style-radius-l: 10px;
+
+  // Payload's grey scale, tinted toward the TIDE navy. 800 is the body text colour.
+  --color-base-0: #ffffff;
+  --color-base-50: #{$page};
+  --color-base-100: #ececf2;
+  --color-base-150: #{$line};
+  --color-base-200: #d3d3de;
+  --color-base-250: #c4c4d2;
+  --color-base-300: #b9b9c8;
+  --color-base-350: #a3a3b5;
+  --color-base-400: #8a8aa0;
+  --color-base-450: #73738a;
+  --color-base-500: #626278;
+  --color-base-550: #57576c;
+  --color-base-600: #{$muted};
+  --color-base-650: #44445a;
+  --color-base-700: #3b3b4f;
+  --color-base-750: #{$ink-2};
+  --color-base-800: #{$ink};
+  --color-base-850: #15152a;
+  --color-base-900: #111124;
+  --color-base-950: #0b0b1a;
+  --color-base-1000: #05050d;
+
+  --theme-bg: #{$page};
+  --theme-input-bg: #ffffff;
+  --theme-text: #{$ink};
+  --accessibility-outline: 2px solid #{$accent};
+}
+
+// ---- Type -------------------------------------------------------------------------------
+
+.template-default,
+.template-minimal {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: $heading;
+    letter-spacing: -0.01em;
+  }
+
+  h1 {
+    font-weight: 800;
+  }
+
+  h2,
+  h3 {
+    font-weight: 700;
+  }
+
+  a:hover {
+    color: $accent;
+  }
+}
+
+// ---- Layout ------------------------------------------------------------------------------
+// The mockups: a 260px sidebar, no top bar while the sidebar is open, and 32px 40px of page
+// padding. Payload's own values stay on phones (the sidebar becomes a full-screen menu).
+
+@media (min-width: 769px) {
+  :root {
+    --nav-width: 260px;
+  }
+}
+
+@media (min-width: 1025px) {
+  :root {
+    --gutter-h: 40px;
+  }
+}
+
+// With the sidebar open, Payload's top bar only repeats it (logo, breadcrumb, account icon).
+// When the sidebar is closed the bar comes back, because it holds the button to reopen it.
+.template-default--nav-open {
+  .app-header {
+    display: none;
+  }
+
+  --app-header-height: 0px;
+}
+
+.app-header {
+  .step-nav {
+    font-size: 14px;
+  }
+}
+
+// ---- Sidebar ----------------------------------------------------------------------------
+// Full-width rows on the navy: white section headings over a thin rule, quieter links, and
+// the current page marked by a square 4px magenta bar on the sidebar's edge.
+
+$nav-x: 24px;
+$nav-rule: rgba(255, 255, 255, 0.08);
+
+.nav {
+  --nav-padding-block-start: 0px;
+  --nav-padding-inline-start: 0px;
+  --nav-padding-inline-end: 0px;
+  --nav-padding-block-end: 0px;
+  background: $ink;
+  border-right: 0;
+  color: #ffffff;
+  font-size: 15px;
+
+  .nav__scroll {
+    padding: 0;
+  }
+
+  .nav__wrap {
+    gap: 0;
+    padding: 0;
+  }
+
+  .nav-group {
+    margin: 0;
+    padding: 14px 0 12px;
+    border-top: 1px solid $nav-rule;
+    width: 100%;
+  }
+
+  // The raw record collections: listed on /admin/data ("Data tables") instead.
+  [id='nav-group-Data tables'] {
+    display: none;
+  }
+
+  .nav-group__toggle {
+    width: 100%;
+    padding: 4px $nav-x 8px;
+    color: #ffffff;
+    font-family: $heading;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+
+    &:hover,
+    &:focus-visible {
+      color: #ffffff;
+
+      .nav-group__indicator {
+        opacity: 1;
+      }
+    }
+  }
+
+  // Groups still collapse on click; the chevron shows only on hover.
+  .nav-group__indicator {
+    opacity: 0;
+    transform: scale(0.8);
+
+    svg .stroke {
+      stroke: #ffffff;
+    }
+  }
+
+  .nav-group__content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nav__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    min-height: 38px;
+    margin: 0;
+    padding: 0 $nav-x;
+    border-radius: 0;
+    color: #b4b4c6;
+    font-size: 15px;
+    line-height: 1.35;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #ffbf47;
+      outline-offset: -3px;
+    }
+
+    // Counts set by NavEnhancer (open withdrawals, failed documents).
+    &[data-count]::after {
+      content: attr(data-count);
+      margin-left: auto;
+      min-width: 22px;
+      padding: 1px 7px;
+      box-sizing: border-box;
+      border-radius: 3px;
+      background: #ffbf47;
+      color: $ink;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+  }
+
+  // The current page: Payload renders it as a <div class="nav__link">; ours get a class.
+  div.nav__link,
+  .shifts-nav-current {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-weight: 700;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: #e0569f;
+    }
+  }
+
+  .nav__link-indicator {
+    display: none;
+  }
+
+  // Dashboard sits on its own between the logo and the first group.
+  .shifts-nav-home {
+    margin: 14px 0 12px;
+  }
+
+  // Data tables closes the System group (afterNavLinks), right after Payload's last link.
+  .shifts-nav-data {
+    margin: -12px 0 12px;
+  }
+
+  // Payload's controls row holds our footer (NavFooter) instead of a logout icon.
+  .nav__controls {
+    display: block;
+    align-self: stretch;
+    width: auto;
+    margin-top: auto;
+    padding: 0;
+    border: 0;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .nav-toggler,
+  .nav__mobile-close {
+    background: transparent;
+    color: $on-ink;
+
+    &:hover,
+    &:focus-visible {
+      color: #ffffff;
+    }
+
+    svg .stroke {
+      stroke: currentColor;
+    }
+  }
+}
+
+.shifts-brand {
+  display: block;
+  padding: 30px $nav-x 28px;
+  border-bottom: 1px solid $nav-rule;
+
+  img {
+    display: block;
+    height: 32px;
+    width: auto;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #ffbf47;
+    outline-offset: -3px;
+  }
+}
+
+.shifts-nav-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px $nav-x 20px;
+  border-top: 1px solid $nav-rule;
+
+  p {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    line-height: 1.3;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: 12px;
+    color: #9a9ab0;
+  }
+
+  strong {
+    overflow: hidden;
+    color: #ffffff;
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__logout {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 4px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.5);
+      color: #ffffff;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #ffbf47;
+      outline-offset: 2px;
+    }
+  }
+}
+
+// Set by NavEnhancer while it opens the sidebar on load: no slide, no shifting page.
+.shifts-nav-instant {
+  .template-default,
+  .template-default__wrap,
+  .nav,
+  .nav * {
+    transition: none !important;
+  }
+}
+
+// The collapse button: in the sidebar's top-right corner while it is open, level with the
+// SHIFTS mark. Payload puts it top-left, over the mark, once the top bar is hidden.
+// The button is rendered outside the template, hence :has().
+@media (min-width: 1025px) {
+  body:has(.template-default--nav-open) .template-default__nav-toggler-wrapper {
+    width: var(--nav-width);
+    justify-content: flex-end;
+    padding-inline-end: 16px;
+    box-sizing: border-box;
+
+    .template-default__nav-toggler-container {
+      height: 90px;
+    }
+  }
+}
+
+// The collapse button sits over the open sidebar, so it takes the sidebar's colours then.
+.nav-toggler--is-open .hamburger {
+  background-color: transparent;
+  color: $on-ink;
+  box-shadow: inset 0 0 0 1px $ink-line;
+
+  &:hover {
+    background-color: $ink-2;
+    color: #ffffff;
+  }
+
+  svg .stroke {
+    stroke: currentColor;
+  }
+}
+
+// ---- Logo and icon ----------------------------------------------------------------------
+
+.shifts-icon {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+
+// ---- Login ------------------------------------------------------------------------------
+// The ink brand panel on the left (Logo renders it), the form on the page on the right. On
+// narrow screens the panel becomes a band above the form.
+
+.template-minimal {
+  background: $page;
+
+  .template-minimal__wrap {
+    max-width: 420px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .login__brand {
+    margin-bottom: 0;
+  }
+}
+
+.shifts-login-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  box-sizing: border-box;
+  background: $ink;
+  color: $on-ink;
+  padding: 56px 64px;
+
+  &__logo {
+    height: 48px;
+    width: auto;
+    align-self: flex-start;
+  }
+
+  &__kicker {
+    margin: 0;
+    color: #f08cc0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    max-width: 460px;
+    margin: 14px 0 0;
+    color: #ffffff;
+    font-family: $heading;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  &__tide {
+    height: 40px;
+    width: auto;
+    align-self: flex-start;
+  }
+}
+
+.shifts-login-head {
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0 0 8px;
+    color: $ink;
+    font-size: 34px;
+  }
+
+  p {
+    margin: 0;
+    color: $muted;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+}
+
+.shifts-login-note {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid $line;
+  color: $muted;
+  font-size: 14px;
+}
+
+// Wide: the navy panel fixed on the left, the form on the page to its right.
+@media (min-width: 1024px) {
+  .template-minimal {
+    padding-left: 44vw;
+  }
+
+  .shifts-login-brand {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 44vw;
+  }
+
+  // The panel already says "Research team access".
+  .shifts-login-head .shifts-kicker {
+    display: none;
+  }
+}
+
+// Narrow: the participant site's header bar (SHIFTS | TIDE) over the form in a white card.
+@media (max-width: 1023px) {
+  .template-minimal {
+    padding: 104px 20px 40px;
+
+    .template-minimal__wrap {
+      background: #ffffff;
+      border: 1px solid $line;
+      border-radius: 10px;
+      padding: 32px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    }
+  }
+
+  .shifts-login-brand {
+    position: absolute;
+    inset: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    height: 72px;
+    padding: 0 24px;
+
+    > div {
+      display: none;
+    }
+
+    &__logo {
+      height: 30px;
+      align-self: center;
+    }
+
+    &__tide {
+      height: 32px;
+      align-self: center;
+      margin-left: 18px;
+      padding-left: 18px;
+      border-left: 1px solid rgba(255, 255, 255, 0.25);
+    }
+  }
+
+  .shifts-login-head h1 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .template-minimal .template-minimal__wrap {
+    padding: 24px 20px;
+  }
+
+  .shifts-login-brand__tide {
+    display: none;
+  }
+}
+
+// Accounts have no email address, so password resets are done by an admin, not by email.
+.template-minimal a[href$='/forgot'] {
+  display: none;
+}
+
+// ---- Buttons ----------------------------------------------------------------------------
+// 44px, radius 6, bold 15px: navy for the main action, white with a grey border otherwise.
+
+.btn--style-primary {
+  --bg-color: #{$ink};
+  --hover-bg: #{$ink-2};
+  --color: #ffffff;
+  --hover-color: #ffffff;
+  background-color: $ink;
+  color: #ffffff;
+  font-weight: 700;
+
+  &:hover,
+  &:focus-visible {
+    background-color: $ink-2;
+    color: #ffffff;
+  }
+}
+
+.btn--style-secondary {
+  background-color: #ffffff;
+  color: $ink;
+  box-shadow: inset 0 0 0 1px #b9b9c8;
+  font-weight: 700;
+
+  &:hover,
+  &:focus-visible {
+    background-color: #ffffff;
+    box-shadow: inset 0 0 0 1px $ink;
+    color: $ink;
+  }
+}
+
+.btn--style-pill {
+  font-weight: 700;
+}
+
+.btn--size-medium {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding-block: 0;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1.2;
+
+  .btn__content {
+    padding-block: 0;
+  }
+}
+
+// Our own buttons on custom pages, matching the mockups (44px targets).
+.shifts-btn {
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 6px;
+  border: 1px solid #b9b9c8;
+  background: #ffffff;
+  color: $ink;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $ink;
+    color: $ink;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &--danger {
+    border-color: #a3123a;
+    color: #a3123a;
+
+    &:hover,
+    &:focus-visible {
+      background: #a3123a;
+      border-color: #a3123a;
+      color: #ffffff;
+    }
+  }
+
+  &--primary {
+    background: $ink;
+    border-color: $ink;
+    color: #ffffff;
+
+    &:hover,
+    &:focus-visible {
+      background: $ink-2;
+      color: #ffffff;
+    }
+  }
+}
+
+// ---- Page heads -------------------------------------------------------------------------
+// Title (28px), description under it, action buttons on the right: one layout for lists,
+// edit views and our own pages.
+
+.template-default__wrap .list-header {
+  display: grid;
+  // Our own actions (e.g. Import spreadsheet) sit left of Payload's Create New.
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'title extra actions'
+    'desc extra actions';
+  align-items: end;
+  column-gap: 10px;
+  margin-top: 32px;
+  margin-bottom: 24px;
+
+  .list-header__content,
+  .list-header__title-and-actions {
+    display: contents;
+  }
+
+  .list-header__title {
+    grid-area: title;
+    margin: 0 6px 4px 0;
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .list-header__actions,
+  .shifts-head-actions {
+    grid-area: extra;
+  }
+
+  // Unwrapped so a custom Description can put buttons in the head (see LibraryDescription).
+  .list-header__after-header-content,
+  .collection-list__sub-header {
+    display: contents;
+  }
+
+  .shifts-head-actions {
+    justify-self: end;
+    align-self: end;
+    display: flex;
+    gap: 10px;
+  }
+
+  .list-header__title-actions,
+  .list-header__actions {
+    justify-self: end;
+    align-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .list-header__actions:empty {
+    display: none;
+  }
+
+  .list-header__title-actions {
+    grid-area: actions;
+  }
+
+  .custom-view-description {
+    grid-area: desc;
+    margin: 0;
+    font-size: 15px;
+    color: $muted;
+    max-width: 62rem;
+  }
+
+  // Create New / Bulk Upload: full-size buttons, Create New in navy.
+  .btn--style-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 6px;
+    background: #ffffff;
+    color: $ink;
+    box-shadow: inset 0 0 0 1px #b9b9c8;
+    font-size: 15px;
+
+    .btn__content {
+      padding: 0;
+    }
+
+    &:hover,
+    &:focus-visible {
+      box-shadow: inset 0 0 0 1px $ink;
+      background: #ffffff;
+      color: $ink;
+    }
+  }
+
+  .list-create-new-doc__create-new-button {
+    order: 2;
+    background: $ink;
+    color: #ffffff;
+    box-shadow: none;
+
+    &:hover,
+    &:focus-visible {
+      background: $ink-2;
+      color: #ffffff;
+      box-shadow: none;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .template-default__wrap .list-header {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'title' 'desc' 'extra' 'actions';
+    row-gap: 12px;
+
+    .list-header__title-actions,
+    .list-header__actions,
+    .shifts-head-actions {
+      justify-self: start;
+    }
+  }
+}
+
+.doc-header {
+  padding-top: 32px;
+
+  .doc-header__header {
+    align-items: flex-end;
+  }
+
+  .doc-header__title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .doc-header__after-header,
+  .custom-view-description {
+    margin-top: 4px;
+    font-size: 15px;
+    color: $muted;
+  }
+}
+
+.doc-header .shifts-head-actions {
+  display: none;
+}
+
+.doc-tab {
+  font-weight: 700;
+}
+
+.doc-controls {
+  background: $page;
+
+  .doc-controls__label {
+    color: $muted;
+  }
+}
+
+// ---- Lists and tables -------------------------------------------------------------------
+
+.list-controls {
+  margin-bottom: 16px;
+}
+
+// Search: a white, bordered 44px field. Columns and Filters are outlined like the
+// secondary buttons.
+.search-bar {
+  --search-bg: #ffffff;
+  min-height: 44px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #b9b9c8;
+
+  .search-filter__input {
+    font-size: 15px;
+  }
+
+  .search-filter__input::placeholder {
+    color: #6b6b80;
+  }
+
+  .pill {
+    background: #ffffff;
+    color: $ink;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px #b9b9c8;
+
+    &:hover,
+    &:focus-visible {
+      box-shadow: inset 0 0 0 1px $ink;
+    }
+  }
+}
+
+.template-default__wrap .collection-list .table {
+  background: #ffffff;
+  border: 1px solid $line;
+  border-radius: 10px;
+  overflow: auto;
+  font-size: 15px;
+
+  table {
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 13px 14px;
+    min-width: 80px;
+    vertical-align: middle;
+  }
+
+  th#heading-_select,
+  th.cell-_select,
+  td.cell-_select {
+    min-width: 0;
+    width: 44px;
+    padding-inline: 16px 4px;
+  }
+
+  thead th {
+    padding-block: 12px;
+    background: #fafafc;
+    color: $muted;
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  // Sort arrows only show on hover or when sorted, and float over the header's right edge so
+  // they don't widen every column.
+  .sort-column {
+    position: relative;
+  }
+
+  .sort-column__buttons {
+    position: absolute;
+    top: 50%;
+    right: -12px;
+    transform: translateY(-50%);
+    background: #fafafc;
+    opacity: 0;
+  }
+
+  th:hover .sort-column__buttons,
+  .sort-column__button--active,
+  .sort-column:focus-within .sort-column__buttons {
+    opacity: 1;
+  }
+
+  tbody tr {
+    background: #ffffff;
+    border-top: 1px solid $line;
+
+    &:nth-child(odd) {
+      background: #ffffff;
+    }
+
+    &:hover {
+      background: #fafafc;
+    }
+  }
+
+  td a {
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Titles get room so they wrap less; long ones still wrap rather than cutting off.
+.collection-list--documents .table td.cell-title {
+  min-width: 300px;
+  max-width: 520px;
+}
+
+// Dates on one line.
+.template-default__wrap .collection-list .table {
+  td.cell-updatedAt,
+  td.cell-createdAt,
+  td.cell-requestedAt,
+  td.cell-completedAt,
+  td.cell-submittedAt,
+  td.cell-startedAt,
+  td.cell-publishedAt {
+    white-space: nowrap;
+  }
+}
+
+// Codes in monospace, as in the mockups.
+.collection-list--signup-codes .table td.cell-code {
+  white-space: nowrap;
+}
+
+.collection-list--signup-codes .table td.cell-code a,
+.shifts-code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.shifts-empty {
+  color: #8a8aa0;
+}
+
+.page-controls {
+  font-size: 14px;
+}
+
+// Status pills: colour plus the status in words (never colour alone).
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--pill-fg);
+
+  &--success {
+    --pill-fg: #2f4a0a;
+    background: #e3f1d0;
+  }
+
+  &--warning {
+    --pill-fg: #5a4500;
+    background: #fff4bf;
+  }
+
+  &--danger {
+    --pill-fg: #8a1e10;
+    background: #fde3df;
+  }
+
+  &--info {
+    --pill-fg: #0b4a63;
+    background: #dff2fb;
+  }
+
+  &--neutral {
+    --pill-fg: #{$muted};
+    background: #ececf2;
+  }
+
+  &--link {
+    text-decoration: none;
+
+    &[aria-current='page'] {
+      box-shadow: inset 0 0 0 2px var(--pill-fg);
+    }
+  }
+}
+
+// Keep the pill's own text colour on hover: the admin's magenta link hover is too light on
+// the pale pill backgrounds.
+.template-default a.status-pill--link:hover,
+.template-default a.status-pill--link:focus-visible {
+  color: var(--pill-fg);
+  box-shadow: inset 0 0 0 2px var(--pill-fg);
+}
+
+// ---- Forms ------------------------------------------------------------------------------
+// Bold labels; 44px inputs with a #B9B9C8 border and 6px corners; no drop shadows.
+
+.template-default {
+  .field-label {
+    font-weight: 700;
+    font-size: 14px;
+    color: $ink;
+  }
+
+  .field-description {
+    color: $muted;
+    font-size: 14px;
+  }
+
+  .field-type input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.rs__input),
+  .field-type textarea,
+  .react-select .rs__control,
+  .date-time-picker .react-datepicker__input-container input {
+    min-height: 44px;
+    border: 1px solid #b9b9c8;
+    border-radius: 6px;
+    box-shadow: none;
+    font-size: 15px;
+
+    &:hover {
+      box-shadow: none;
+      border-color: #8a8aa0;
+    }
+  }
+
+  .field-type textarea {
+    min-height: 0;
+  }
+
+  .react-select .rs__control {
+    padding-block: 0;
+  }
+
+  .field-type input:not(.rs__input):focus,
+  .field-type textarea:focus,
+  .react-select .rs__control--is-focused {
+    border-color: $ink;
+    box-shadow: 0 0 0 1px $ink;
+  }
+
+  // Read-only fields: a grey fill and a light border so they don't look editable. The input
+  // selector repeats the base rule's :not()s so it wins on specificity.
+  .field-type input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.rs__input):disabled,
+  .field-type input:not([type='checkbox']):not([type='radio']):not([type='file']):not(.rs__input)[readonly],
+  .field-type textarea:disabled,
+  .field-type textarea[readonly],
+  .react-select.rs--is-disabled .rs__control,
+  .date-time-picker .react-datepicker__input-container input:disabled {
+    background: #f0f0f4;
+    border-color: $line;
+    color: $muted;
+
+    &:hover {
+      border-color: $line;
+    }
+  }
+
+  .checkbox-input--read-only .checkbox-input__input,
+  .checkbox-input__input:has(input:disabled) {
+    background: #f0f0f4;
+    border-color: $line;
+  }
+
+  .checkbox-input__input {
+    border-color: #b9b9c8;
+    border-radius: 4px;
+    box-shadow: none;
+  }
+
+  // Array and block rows (e.g. question options) as quiet bordered cards. The header and body
+  // sit inside the 1px border, so their corners are 1px tighter than the card's.
+  .array-field__row,
+  .blocks-field__row,
+  .collapsible {
+    border-color: $line;
+    border-radius: 10px;
+  }
+
+  .collapsible__toggle-wrap {
+    background: #fafafc;
+    border-radius: 9px 9px 0 0;
+  }
+
+  .collapsible__content {
+    border-radius: 0 0 9px 9px;
+  }
+
+  .collapsible--collapsed > .collapsible__toggle-wrap {
+    border-radius: 9px;
+  }
+
+  .array-field__header-actions button,
+  .array-field__header-action {
+    font-size: 14px;
+  }
+}
+
+// Empty lists: a quiet card instead of a large heading over the page.
+.collection-list__wrap .no-results {
+  padding: 36px 24px;
+  border: 1px dashed #b9b9c8;
+  border-radius: 10px;
+  background: #ffffff;
+  text-align: center;
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+  }
+
+  p {
+    margin: 0;
+    color: $muted;
+    font-size: 15px;
+  }
+
+  .no-results__actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+  }
+}
+
+// Relationship titles (RelationCell): one line, cut off with an ellipsis when long.
+.shifts-relcell {
+  display: inline-block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+// ---- Edit views -------------------------------------------------------------------------
+
+.collection-edit,
+.global-edit {
+  .render-fields {
+    --spacing-field: calc(var(--base) * 0.9);
+  }
+
+  .document-fields__sidebar-wrap {
+    background: #ffffff;
+    border-left: 1px solid $line;
+  }
+}
+
+// ---- Custom pages: dashboard ------------------------------------------------------------
+
+.shifts-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 32px 0 24px;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 15px;
+    color: $muted;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+.shifts-card {
+  background: #ffffff;
+  border: 1px solid $line;
+  border-radius: 10px;
+  padding: 24px;
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+  }
+}
+
+.shifts-card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.shifts-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 14px;
+
+  h2 {
+    margin: 0;
+  }
+
+  a {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  &--plain {
+    padding: 0;
+  }
+}
+
+.shifts-card__pad {
+  padding: 0 24px 20px;
+}
+
+.shifts-kicker {
+  margin: 0 0 6px !important;
+  color: $accent !important;
+  font-size: 13px !important;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shifts-btn--small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.shifts-dash {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: calc(var(--base) * 2);
+
+  .shifts-page-head {
+    margin: 8px 0 4px;
+
+    h1 {
+      font-size: 34px;
+    }
+
+    p {
+      font-size: 16px;
+    }
+  }
+
+  &__cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  &__main {
+    display: flex;
+    flex: 2 1 480px;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  &__side {
+    display: flex;
+    flex: 1 1 300px;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+}
+
+// Search and the page's actions, above the heading.
+.shifts-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid $line;
+}
+
+.shifts-search {
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  height: 44px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1px solid #b9b9c8;
+  border-radius: 6px;
+  background: #ffffff;
+  color: $muted;
+
+  &:focus-within {
+    border-color: $ink;
+    outline: 3px solid #ffbf47;
+    outline-offset: 1px;
+  }
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: $ink;
+    font: inherit;
+    font-size: 15px;
+  }
+}
+
+.shifts-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.shifts-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 24px;
+
+  p {
+    margin: 0;
+  }
+
+  &__label {
+    font-size: 14px;
+    font-weight: 700;
+    color: $muted;
+  }
+
+  &__value {
+    font-family: $heading;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: $ink;
+  }
+
+  &__note {
+    font-size: 14px;
+    color: $muted;
+  }
+}
+
+.shifts-meter {
+  height: 6px;
+  border-radius: 3px;
+  background: #ececf2;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: $ink;
+  }
+}
+
+// Needs attention: a quiet card when there's nothing, amber when there is.
+.shifts-attention {
+  padding: 20px 24px;
+
+  h2 {
+    margin: 0 0 4px;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(138, 90, 0, 0.18);
+    font-size: 15px;
+    color: #5c3d00;
+
+    svg {
+      flex: 0 0 auto;
+      color: #8a5a00;
+    }
+
+    span {
+      flex: 1 1 auto;
+      font-weight: 700;
+      color: $ink;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+
+  &--warn {
+    background: #fff6e0;
+    border-color: #f0d9a0;
+
+    h2 {
+      margin-bottom: 8px;
+    }
+  }
+}
+
+.shifts-activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 24px;
+    border-top: 1px solid $line;
+    font-size: 15px;
+  }
+
+  &__text {
+    flex: 1 1 auto;
+    color: #2a2a3e;
+
+    strong {
+      color: $ink;
+    }
+  }
+
+  &__when {
+    color: $muted;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+
+.shifts-avatar {
+  display: inline-grid;
+  flex: 0 0 30px;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ececf2;
+  color: $ink;
+  font-size: 12px;
+  font-weight: 700;
+
+  &--staff {
+    background: #fbeaf3;
+    color: #8f0051;
+  }
+}
+
+.shifts-library {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 24px;
+
+  &__total {
+    margin: 0;
+    color: $muted;
+
+    strong {
+      color: $ink;
+      font-family: $heading;
+      font-size: 32px;
+      font-weight: 800;
+    }
+  }
+}
+
+.shifts-bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #ececf2;
+
+  span {
+    display: block;
+    flex-basis: 0;
+    min-width: 0;
+  }
+
+  &__ok {
+    background: $ink;
+  }
+
+  &__wait {
+    background: #b9b9c8;
+  }
+
+  &__fail {
+    background: #a4161a;
+    min-width: 6px !important;
+  }
+}
+
+.shifts-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: $ink;
+    }
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  &__row--working dt::before {
+    background: #b9b9c8;
+  }
+
+  &__row--failed {
+    dt::before {
+      background: #a4161a;
+    }
+
+    dd {
+      color: #a4161a;
+    }
+  }
+}
+
+.shifts-codes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 24px;
+    border-top: 1px solid $line;
+    font-size: 14px;
+  }
+
+  .shifts-code {
+    color: $ink;
+    text-decoration: none;
+
+    &:hover {
+      color: $accent;
+      text-decoration: underline;
+    }
+  }
+}
+
+.shifts-muted {
+  margin: 0;
+  color: $muted;
+}
+
+// ---- Data tables (/admin/data) -----------------------------------------------------------
+
+.shifts-data {
+  padding-bottom: calc(var(--base) * 2);
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    box-sizing: border-box;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $ink;
+      color: inherit;
+    }
+  }
+
+  &__name {
+    color: $ink;
+    font-family: $heading;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  &__blurb {
+    color: $muted;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  &__count {
+    margin-top: auto;
+    padding-top: 6px;
+    color: $ink;
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
+
+// ---- Literature library: filters above the Documents table -----------------------------
+
+.library-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 16px;
+
+  // A segmented control: the current filter is the raised white tab.
+  &__filters {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: #ececf2;
+  }
+
+  &__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 6px;
+    color: #2a2a3e;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+
+    span {
+      color: $muted;
+      font-weight: 600;
+    }
+
+    &--danger span {
+      color: #a4161a;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(255, 255, 255, 0.6);
+      color: $ink;
+    }
+
+    &[aria-current='page'] {
+      background: #ffffff;
+      color: $ink;
+      box-shadow: 0 1px 2px rgba(26, 26, 46, 0.12);
+    }
+  }
+
+  &__note {
+    margin: 0;
+    color: $muted;
+    max-width: 60rem;
+  }
+}
+
+// A notice across the page, e.g. failed library documents.
+.shifts-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: #ffffff;
+
+  svg {
+    flex: 0 0 auto;
+  }
+
+  p {
+    flex: 1 1 320px;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  strong {
+    color: $ink;
+  }
+
+  &--warn {
+    border-color: #f0d9a0;
+    background: #fff6e0;
+    color: #5c3d00;
+
+    svg {
+      color: #8a5a00;
+    }
+  }
+}
+
+// ---- Literature library: /admin/library/import ------------------------------------------
+
+// Forms on our own pages (bulk accounts, library import): the same 44px fields, bold labels
+// and outlined file buttons as Payload's forms.
+.shifts-bulk__form,
+.library-import__form {
+  input:not([type='file']):not([type='checkbox']),
+  select,
+  textarea {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #b9b9c8;
+    border-radius: 6px;
+    background: #ffffff;
+    color: $ink;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 400;
+
+    &:focus {
+      border-color: $ink;
+      outline: 3px solid #ffbf47;
+      outline-offset: 1px;
+    }
+  }
+
+  textarea {
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  input[type='file'] {
+    color: $muted;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  input[type='file']::file-selector-button {
+    margin-right: 12px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #b9b9c8;
+    border-radius: 6px;
+    background: #ffffff;
+    color: $ink;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.library-import {
+  padding-bottom: calc(var(--base) * 2);
+
+  .shifts-page-head p {
+    max-width: 62rem;
+  }
+
+  &__form {
+    display: grid;
+    gap: 18px;
+    max-width: 640px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid $line;
+    border-radius: 10px;
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: $ink;
+      font-size: 14px;
+      font-weight: 700;
+    }
+  }
+
+  &__buttons {
+    display: flex;
+    gap: calc(var(--base) / 2);
+  }
+
+  &__report {
+    margin-block: calc(var(--base) * 2);
+    max-width: 60rem;
+  }
+
+  &__section {
+    margin-block: calc(var(--base) / 2);
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    li {
+      margin-block: calc(var(--base) / 4);
+    }
+  }
+}
+
+// Payload shows an "ID: 193" code chip when a collection's title is its ID (Responses).
+.template-default__wrap .table .code-cell {
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: $ink;
+}
+
+// ---- Records: feedback report inspector -------------------------------------------------
+.report-inspector {
+  margin-bottom: 32px;
+  font-size: 15px;
+  line-height: 1.6;
+
+  h2 {
+    margin: 24px 0 8px;
+    font-size: 18px;
+  }
+
+  h3 {
+    margin: 16px 0 6px;
+    font-size: 15px;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 6px 16px;
+    margin: 0;
+  }
+
+  dt {
+    font-weight: 700;
+    color: $muted;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  &__area {
+    padding: 12px 0;
+    border-top: 1px solid #e2e2ea;
+  }
+
+  &__none {
+    color: $muted;
+    font-style: italic;
+  }
+
+  &__refs {
+    color: #bb016a;
+    font-weight: 700;
+  }
+
+  &__error {
+    color: #a4161a;
+    font-weight: 700;
+  }
+
+  &__call {
+    margin: 8px 0;
+    padding: 10px 14px;
+    border: 1px solid #e2e2ea;
+    border-radius: 6px;
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+  }
+
+  &__query {
+    white-space: pre-line;
+    color: $muted;
+  }
+
+  &__problems {
+    color: #8a5a00;
+  }
+
+  &__passages {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+
+    th,
+    td {
+      padding: 8px;
+      border-top: 1px solid #e2e2ea;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    td:nth-child(1),
+    td:nth-child(2) {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    p {
+      margin: 4px 0 0;
+      color: $muted;
+    }
+  }
+}
+
+// ---- Phase 6: response viewer, exports, withdrawals, accounts ----------------------------
+
+.shifts-small {
+  font-size: 13px;
+}
+
+.shifts-error {
+  color: #a3123a;
+  font-weight: 700;
+}
+
+.shifts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th,
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid $line;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-size: 13px;
+    color: $muted;
+    font-weight: 700;
+  }
+
+  tbody th {
+    font-weight: 700;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &--answers td:first-child {
+    width: 72px;
+    white-space: nowrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    color: $muted;
+  }
+
+  &--answers td:last-child {
+    width: 38%;
+  }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.shifts-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: calc(var(--base) * 2);
+
+  .shifts-page-head {
+    margin: 0;
+  }
+
+  &__back {
+    margin: 24px 0 0;
+    font-size: 14px;
+  }
+
+  &__cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  &__main {
+    flex: 3 1 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  &__side {
+    flex: 2 1 340px;
+    min-width: 0;
+    position: sticky;
+    top: 16px;
+  }
+
+  // Answers: one collapsible block per survey section; the first starts open.
+  &__section {
+    border-top: 1px solid $line;
+
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 52px;
+      padding: 0 24px;
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &:hover {
+        background: #fafbfc;
+      }
+
+      &:focus-visible {
+        outline: 3px solid #ffbf47;
+        outline-offset: -3px;
+      }
+
+      h3 {
+        flex: 1 1 auto;
+        margin: 0;
+        font-family: $text;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+
+      .shifts-muted {
+        font-size: 14px;
+      }
+
+      svg {
+        flex: 0 0 auto;
+        color: $muted;
+        transition: transform 0.15s;
+      }
+    }
+
+    &[open] summary svg {
+      transform: rotate(180deg);
+    }
+
+    .shifts-table {
+      margin: 0 24px 12px;
+      width: calc(100% - 48px);
+    }
+  }
+
+  &__report h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+  }
+
+  &__report-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  &__report {
+    border-top: 1px solid $line;
+    margin-top: 12px;
+    padding-top: 12px;
+    font-size: 14px;
+
+    > div + div {
+      margin-top: 16px;
+    }
+
+    h4 {
+      margin: 8px 0 2px;
+      font-size: 13px;
+      color: $muted;
+    }
+
+    p {
+      margin: 0 0 6px;
+    }
+  }
+
+  &__refs {
+    padding-left: 22px;
+    font-size: 13px;
+  }
+}
+
+// A breadcrumb sits right above the heading it belongs to.
+.shifts-crumbs + .shifts-page-head {
+  margin-top: 8px;
+}
+
+// Breadcrumb over a custom page's heading.
+.shifts-crumbs {
+  margin: 24px 0 0;
+  color: $muted;
+  font-size: 14px;
+
+  a {
+    color: $muted;
+  }
+}
+
+.shifts-page-head__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+
+  h1 {
+    margin: 0 !important;
+  }
+}
+
+.shifts-staff-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #fbeaf3;
+  color: #8f0051;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+// Scores by section: a bar per section with its percentage, band and flags.
+.shifts-scores {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 15px;
+
+  th,
+  td {
+    padding: 12px 8px;
+    border-top: 1px solid $line;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    padding-left: 0;
+    color: $ink;
+    font-weight: 700;
+
+    .shifts-muted {
+      font-size: 13px;
+      font-weight: 400;
+    }
+  }
+
+  &__items {
+    display: block;
+  }
+
+  td:last-child {
+    padding-right: 0;
+    font-size: 14px;
+  }
+
+  &__bar {
+    width: 32%;
+
+    .shifts-meter {
+      display: inline-block;
+      width: calc(100% - 64px);
+      height: 8px;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+  }
+
+  &__pct {
+    display: inline-block;
+    width: 56px;
+    color: $ink;
+    font-weight: 700;
+    text-align: right;
+  }
+}
+
+.shifts-band {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ececf2;
+  color: #2a2a3e;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &--emerging {
+    background: #fff6e0;
+    color: #8a5a00;
+  }
+
+  &--progressing {
+    background: #e6f0f9;
+    color: #1e4f7a;
+  }
+
+  &--leading,
+  &--transforming {
+    background: #e3f3e8;
+    color: #1d5c34;
+  }
+}
+
+// On the Response page the viewer has its own heading, so Payload's is hidden.
+.doc-header:has(+ .shifts-viewer) {
+  display: none;
+}
+
+.shifts-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 20px 24px;
+
+  dt {
+    font-size: 13px;
+    font-weight: 700;
+    color: $muted;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+  }
+}
+
+.shifts-export {
+  margin-bottom: 20px;
+  padding: 0;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    padding: 0 20px;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover .shifts-export__title {
+      color: $accent;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #ffbf47;
+      outline-offset: -3px;
+      border-radius: 10px;
+    }
+  }
+
+  &__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: $ink;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  &__hint {
+    flex: 1 1 auto;
+    color: $muted;
+    font-size: 14px;
+  }
+
+  &__chevron {
+    flex: 0 0 auto;
+    color: $muted;
+    transition: transform 0.15s;
+  }
+
+  &[open] {
+    .shifts-export__chevron {
+      transform: rotate(180deg);
+    }
+
+    summary {
+      border-bottom: 1px solid $line;
+    }
+  }
+
+  form {
+    padding: 16px 20px 18px;
+  }
+
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: $muted;
+    }
+
+    select,
+    input {
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid #b9b9c8;
+      border-radius: 6px;
+      background: #ffffff;
+      font: inherit;
+      font-weight: 400;
+      color: $ink;
+    }
+  }
+
+  &__buttons {
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+    }
+  }
+
+  p {
+    margin: 10px 0 0;
+  }
+}
+
+.shifts-withdrawal {
+  margin-bottom: 24px;
+  border-left: 4px solid $accent;
+
+  ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+  }
+
+  &--done {
+    border-left-color: #2e7d4f;
+  }
+}
+
+.shifts-temp-password {
+  position: fixed;
+  z-index: 100;
+  right: 24px;
+  bottom: 24px;
+  max-width: 420px;
+  padding: 20px 24px;
+  background: #ffffff;
+  border: 1px solid $line;
+  border-left: 4px solid $accent;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(26, 26, 46, 0.18);
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 17px;
+  }
+
+  &__value code {
+    display: inline-block;
+    padding: 6px 10px;
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    background: #ececf2;
+    border-radius: 6px;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.shifts-bulk {
+  padding-bottom: calc(var(--base) * 2);
+
+  .shifts-page-head p {
+    max-width: 62rem;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 640px;
+
+    > .btn {
+      align-self: flex-start;
+      margin-top: 8px;
+    }
+
+    > label {
+      margin-top: 6px;
+      color: $ink;
+      font-weight: 700;
+      font-size: 14px;
+    }
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 8px 0 4px;
+
+    label {
+      display: flex;
+      flex: 1 1 220px;
+      flex-direction: column;
+      gap: 6px;
+      color: $ink;
+      font-weight: 700;
+      font-size: 14px;
+    }
+  }
+
+  &__result {
+    margin-top: 20px;
+    max-width: 640px;
+
+    .shifts-table {
+      margin-top: 12px;
+    }
+  }
+}

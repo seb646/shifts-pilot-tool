@@ -20,7 +20,7 @@ export const Scores: CollectionConfig = {
   slug: 'scores',
   labels: { singular: 'Score', plural: 'Scores' },
   admin: {
-    group: 'Survey data',
+    group: 'Data tables',
     useAsTitle: 'summary',
     defaultColumns: ['response', 'summary', 'scaleMode', 'computedAt'],
     description:

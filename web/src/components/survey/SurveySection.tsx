@@ -6,6 +6,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { markSectionAction, saveAnswersAction } from '@/app/(frontend)/(participant)/survey/actions'
 import { neighbours, REVIEW, sectionHref } from '@/lib/survey/navigation'
+import { JOIN_STEP, REVIEW_STEP, sectionLabel } from '@/lib/survey/steps'
+import { type FrameStep, SurveyFrame } from './SurveyFrame'
 import { computeVisibility, liveItems, liveQuestions, unansweredFor } from '@/lib/survey/tree'
 import { answerKeyFor, type AnswerMap, type AnswerValue, type SurveyTree } from '@/lib/survey/types'
 import { Question } from './Questions'
@@ -123,8 +125,21 @@ export function SurveySection({
     void flush().then((ok) => ok && router.push(href))
   }
 
-  const position = nav.index + 1
-  const sectionCount = nav.steps.length - 1 // excluding review
+  const steps: FrameStep[] = [
+    { key: 'join', label: JOIN_STEP, state: 'done' },
+    ...nav.steps.map((step, i): FrameStep => ({
+      key: step,
+      label: step === REVIEW ? REVIEW_STEP : sectionLabel(titles[step]),
+      state:
+        step === sectionKey
+          ? 'current'
+          : step !== REVIEW && i < nav.index && !incomplete.has(step)
+            ? 'done'
+            : 'todo',
+      href: sectionHref(step),
+      onClick: link(step),
+    })),
+  ]
 
   // Group the section's visible questions under their subsection headings.
   const groups: {
@@ -145,57 +160,15 @@ export function SurveySection({
     group.questions.push(question)
   }
 
-  return (
-    <div className="survey-layout">
-      <aside className="survey-progress">
-        <nav aria-label="Survey sections">
-          <p className="eyebrow" aria-hidden="true">
-            Progress · {position} of {sectionCount}
-          </p>
-          <div className="progress-bar" aria-hidden="true">
-            <span style={{ width: `${Math.round((position / sectionCount) * 100)}%` }} />
-          </div>
-          <ol>
-            {nav.steps.map((step, i) => {
-              const current = step === sectionKey
-              const done = step !== REVIEW && i < nav.index && !incomplete.has(step)
-              const label =
-                step === REVIEW
-                  ? 'Review and submit'
-                  : `${titles[step].numeral ? `${titles[step].numeral}. ` : ''}${titles[step].title}`
-              return (
-                <li key={step} className={current ? 'is-current' : done ? 'is-done' : undefined}>
-                  <Link
-                    href={sectionHref(step)}
-                    prefetch={false}
-                    onClick={link(step)}
-                    aria-current={current ? 'step' : undefined}
-                  >
-                    {label}
-                    {done && <span className="visually-hidden"> (complete)</span>}
-                  </Link>
-                </li>
-              )
-            })}
-          </ol>
-        </nav>
-        <p className="hint">
-          Your answers save automatically. You can sign out and come back later.
-        </p>
-      </aside>
+  // Questions are numbered 1, 2, 3… within the section, in the order they're shown.
+  const numbers = new Map(groups.flatMap((g) => g.questions).map((q, i) => [q.key, i + 1] as const))
 
-      <div className="survey-main">
-        <div>
-          <p className="kicker">
-            Section {section.numeral ?? position}
-            <span className="visually-hidden">
-              {' '}
-              ({position} of {sectionCount})
-            </span>
-          </p>
-          <h1>{section.title}</h1>
-          <RichText text={section.description} className="section-intro" />
-        </div>
+  return (
+    <SurveyFrame steps={steps}>
+      <div className="survey-card">
+        <p className="kicker">Step {nav.index + 2}</p>
+        <h1>{section.title}</h1>
+        <RichText text={section.description} className="section-intro" />
 
         {saveState === 'error' && (
           <div className="error-summary" role="alert" tabIndex={-1} ref={errorRef}>
@@ -226,6 +199,7 @@ export function SurveySection({
               {group.questions.map((question) => (
                 <Question
                   key={question.key}
+                  number={numbers.get(question.key)}
                   question={question}
                   answers={answers}
                   items={liveItems(question).filter((item) =>
@@ -248,8 +222,8 @@ export function SurveySection({
               </button>
             )}
             {nav.next && (
-              <button type="submit" className="survey-nav__next">
-                {nav.next === REVIEW ? 'Review your answers' : 'Next section'}
+              <button type="submit" className="survey-nav__next button--accent">
+                {nav.next === REVIEW ? 'Review your answers' : `Next: ${titles[nav.next].title}`}
               </button>
             )}
             <span className={`save-status save-status--${saveState}`} aria-hidden="true">
@@ -261,17 +235,20 @@ export function SurveySection({
             </span>
           </div>
         </form>
-
-        <p className="survey-footer">
-          <Link href="/survey?about=1" prefetch={false} onClick={leaveTo('/survey?about=1')}>
-            About this survey
-          </Link>{' '}
-          ·{' '}
-          <Link href="/withdraw" prefetch={false} onClick={leaveTo('/withdraw')}>
-            Withdraw from the study
-          </Link>
-        </p>
       </div>
-    </div>
+
+      <p className="survey-footer">
+        <Link href="/survey?about=1" prefetch={false} onClick={leaveTo('/survey?about=1')}>
+          About this survey
+        </Link>{' '}
+        ·{' '}
+        <Link href="/withdraw" prefetch={false} onClick={leaveTo('/withdraw')}>
+          Withdraw from the study
+        </Link>
+      </p>
+      <p className="survey-footer survey-footer__note">
+        Your answers save automatically. You can sign out and come back later.
+      </p>
+    </SurveyFrame>
   )
 }

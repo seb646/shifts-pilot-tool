@@ -7,8 +7,7 @@ export async function startSurvey(page: Page) {
   const admin = await adminApi()
   const { code } = await createCode(admin)
   const username = await signUp(page, code)
-  await expect(page).toHaveURL(/\/survey$/)
-  await page.getByRole('button', { name: 'Start the survey' }).click()
+  // Joining the study is step 1: signup goes straight to the first section.
   await expect(page).toHaveURL(/\/survey\/intake$/)
   return username
 }
@@ -67,7 +66,7 @@ export async function waitForSave(page: Page) {
 
 /** Clicks Next and waits for the next page. */
 export async function next(page: Page, expected: RegExp) {
-  await page.getByRole('button', { name: /Next section|Review your answers/ }).click()
+  await page.getByRole('button', { name: /^Next: |Review your answers/ }).click()
   await expect(page).toHaveURL(expected)
 }
 

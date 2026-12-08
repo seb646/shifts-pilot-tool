@@ -5,8 +5,9 @@ import { isAdmin, nobody } from '@/access'
 /** Append-only record of admin actions on accounts, data and (later) survey versions. */
 export const AuditLog: CollectionConfig = {
   slug: 'audit-log',
+  labels: { singular: 'Audit log entry', plural: 'Audit log' },
   admin: {
-    group: 'Accounts',
+    group: 'System',
     useAsTitle: 'action',
     defaultColumns: ['at', 'actorLabel', 'action', 'targetCollection', 'targetId'],
     description: 'Written automatically. Entries cannot be edited or deleted.',

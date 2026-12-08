@@ -10,7 +10,7 @@ export function WithdrawForm() {
   return (
     <form action={action} noValidate>
       <ErrorSummary errors={state.errors} />
-      <div className="checkbox">
+      <div className="checkbox checkbox--boxed">
         <input type="checkbox" id="confirm" name="confirm" value="yes" required />
         <label htmlFor="confirm">
           I understand that withdrawing removes my responses and results, and that I won’t be able

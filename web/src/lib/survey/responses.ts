@@ -3,6 +3,7 @@ import type { Payload, PayloadRequest } from 'payload'
 
 import { writeAudit } from '@/hooks/audit'
 import { execSql, inTransaction } from '@/lib/db'
+import { queueReport } from '@/lib/feedback/store'
 import { computeAndStoreScores, getScoringSettings } from '@/lib/scoring/store'
 import type { Response as ResponseDoc, User } from '@/payload-types'
 import {
@@ -202,7 +203,8 @@ export async function submitResponse(payload: Payload, user: User): Promise<Subm
   await inTransaction(payload, async (tx) => {
     const locked = await execSql(
       payload,
-      sql`UPDATE responses SET status = 'submitted', submitted_at = now(), updated_at = now()
+      sql`UPDATE responses SET status = 'submitted', submitted_at = now(), updated_at = now(),
+                 institution = ${institution}
           WHERE id = ${response.id} AND status = 'in_progress' RETURNING id`,
       tx,
     )
@@ -221,6 +223,8 @@ export async function submitResponse(payload: Payload, user: User): Promise<Subm
       answers: visible.visibleAnswers,
       settings,
     })
+    // The AI feedback report is queued with it; the job starts after this commits.
+    await queueReport(payload, response.id, { transactionID: tx })
     if (institution) {
       await payload.update({
         collection: 'users',
@@ -288,7 +292,7 @@ export async function resetResponse(
       targetCollection: 'responses',
       targetId: String(responseId),
       details: {
-        user: typeof response.user === 'object' ? response.user.id : response.user,
+        user: response.user && typeof response.user === 'object' ? response.user.id : response.user,
         previousStatus: response.status,
       },
     })

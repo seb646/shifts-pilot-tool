@@ -7,6 +7,7 @@ import { LoginForm } from './LoginForm'
 
 export const metadata = { title: 'Sign in · SHIFTS Tool' }
 
+/** For people coming back: new participants start from the welcome page instead. */
 export default async function LoginPage({
   searchParams,
 }: {
@@ -16,28 +17,37 @@ export default async function LoginPage({
   if (user) redirect(homeFor(user))
   const { signedOut } = await searchParams
   return (
-    <div className="split">
-      <div className="split__intro">
-        <p className="kicker">Toronto TIDE · University of Toronto</p>
-        <p className="display">Reflect on your inclusive research practices</p>
-        <p className="lead">
-          SHIFTS is a self-assessment tool for researchers to reflect on their current practices
-          related to equity, diversity, inclusion and accessibility (EDIA) in research, and to plan
-          next steps.
-        </p>
-      </div>
-      <section className="card split__card" aria-labelledby="signin-heading">
-        <h1 id="signin-heading">Sign in</h1>
+    <div className="page-form">
+      <section className="card" aria-labelledby="signin-heading">
         {signedOut && (
-          <p className="notice" role="status">
-            You’ve signed out.
+          <p className="status-banner" role="status">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 12l4 4 10-10" />
+            </svg>
+            You’ve signed out. Your answers are saved.
           </p>
         )}
-        <LoginForm />
-        <p className="card__footer">
-          Have a signup code from the research team? <Link href="/signup">Create an account</Link>
+        <p className="kicker">Welcome back</p>
+        <h1 id="signin-heading">Continue your survey</h1>
+        <p>
+          Sign in with the username and password you chose. You’ll pick up where you left off, or
+          see your results if you’ve finished.
         </p>
+        <LoginForm />
         <p className="hint">Forgot your password? Ask the SHIFTS research team to reset it.</p>
+        <p className="card__footer">
+          New to the study? <Link href="/">Begin the survey</Link>
+        </p>
       </section>
     </div>
   )

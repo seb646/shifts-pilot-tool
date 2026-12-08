@@ -7,9 +7,10 @@
 # resources: shown under a research area for participants whose I.1 answer is that institution.
 #   institution: uoft | york
 #   sectionKey:  team | design | data | dissemination | grants
-#   A link with no url shows as plain text. The template is missing these URLs (open question
-#   for the SHIFTS team): SuccessFactors, CRIS, Centre for Community Partnerships, Media Relations,
-#   Libraries open access agreements, divisional research offices. York has no content yet.
+#   A link with no url shows as plain text. The template gave no URLs; the SuccessFactors and CRIS
+#   links match those pages' entries in the literature library, the rest are the offices' own
+#   pages. Still missing (open question for the SHIFTS team): divisional research offices, which
+#   have no single U of T page. York has no content yet.
 
 resources:
   - institution: uoft
@@ -19,8 +20,10 @@ resources:
       costly, and researchers shouldn’t have to bear that cost alone: these funds and offices may be
       able to help.
     links:
-      - { label: "EDI training on SuccessFactors" }
-      - { label: "Accessibility funds and offices (CRIS)" }
+      - label: "EDI training on SuccessFactors"
+        url: "https://universi011.plateau.com/learning/user/personal/landOnPortalHome.do?fromSF=Y&fromDeepLink=null&fromDeepLink=true&pageID=&pageID=&filters=%257B%2522category%2522%253A%257B%2522values%2522%253A%255B%2522EDI%2522%255D%252C%2522selectType%2522%253A%2522multiple%2522%257D%257D#/searchresults"
+      - label: "Accessibility funds and offices (CRIS)"
+        url: "https://cris.utoronto.ca/rdf/programs/"
 
   - institution: uoft
     sectionKey: dissemination
@@ -30,9 +33,12 @@ resources:
       publish. U of T Libraries has open access agreements with some publishers that can reduce or
       remove the cost of open access.
     links:
-      - { label: "Centre for Community Partnerships" }
-      - { label: "Media Relations office" }
-      - { label: "U of T Libraries open access agreements" }
+      - label: "Centre for Community Partnerships"
+        url: "https://www.communitypartnerships.utoronto.ca/faculty-and-instructors/"
+      - label: "Media Relations office"
+        url: "https://media.utoronto.ca/resources-for-faculty/"
+      - label: "U of T Libraries open access agreements"
+        url: "https://library.utoronto.ca/copyright/oa-agreements-apc-discounts"
 
   - institution: uoft
     sectionKey: grants
@@ -54,5 +60,5 @@ shareSuccesses:
     interested in advancing equity and inclusion. You can contribute by joining a working group,
     supporting grant applications and project work, co-developing resources, facilitating
     discussions, or leading a talk or workshop.
-  ctaLabel: "Express your interest in joining TIDE"
+  ctaLabel: "Join TIDE"
   ctaUrl: "https://www.toronto-tide.ca/join/"

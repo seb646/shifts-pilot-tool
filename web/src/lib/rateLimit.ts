@@ -22,6 +22,8 @@ export const LIMITS = {
   signupPerIp: limit(10, 15),
   // A whole room signing up at once shares one code, so this is generous.
   signupPerCode: limit(60, 5),
+  // "Generate one" on the signup form: a room on one network may press it many times.
+  suggestPerIp: limit(120, 5),
 } satisfies Record<string, Limit>
 
 export class RateLimiter {

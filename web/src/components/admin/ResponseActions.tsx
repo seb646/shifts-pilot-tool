@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, useAuth, useDocumentInfo } from '@payloadcms/ui'
+import { useAuth, useDocumentInfo } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import React from 'react'
 
@@ -28,8 +28,8 @@ export function ResponseActions() {
   }
 
   return (
-    <Button buttonStyle="error" size="medium" margin={false} disabled={busy} onClick={reset}>
+    <button type="button" className="shifts-btn shifts-btn--danger" disabled={busy} onClick={reset}>
       Reset response
-    </Button>
+    </button>
   )
 }

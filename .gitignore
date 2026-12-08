@@ -30,3 +30,15 @@ npm-debug.log*
 
 # literature library source files (copyrighted, large): keep local / in object storage
 ingest/documents/
+# library PDFs stored on local disk when S3 isn't configured (development)
+web/library-files/
+
+# scratch copies made by Claude sessions (may include library PDFs)
+.claude-tmp/
+# library exports (PDFs; copy to the new server, never commit)
+web/library-export/
+library-export/
+
+# feedback review files quote library passages: keep local
+docs/review-set.md
+docs/report-*.md
