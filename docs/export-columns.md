@@ -30,7 +30,7 @@ filters and row count.
 | `participant_id` | `P-0030`, or `A-…` once anonymized |
 | `cohort` | From the signup code the participant used (or bulk creation); blank if none |
 | `institution` | `uoft`, `york` or `other`, from I.1 |
-| `survey_version` | The version's label, e.g. `Draft 3 (2026-11-02)` |
+| `survey_version` | The version's label, e.g. `Pilot v0.1` |
 | `started_at`, `submitted_at` | ISO 8601 timestamps in UTC |
 | `scale_mode` | `spec` (lowest answer = 20%) or `rescaled` (lowest = 0%) at the time scores were computed |
 | `matrix_scoring` | `mean` (a matrix counts as one question) or `perRow` |

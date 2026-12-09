@@ -8,7 +8,7 @@ export const formatCodeAsTyped = (value: string) =>
   value.toUpperCase().replace(/\s+/g, '-').replace(/-{2,}/g, '-')
 
 /** Example shown in both code fields. */
-export const CODE_EXAMPLE = 'PILOT-0227'
+export const CODE_EXAMPLE = 'PILOT-1226'
 
 // No 0/O, 1/I/L or 5/S, so a code read off a projector screen can't be misread.
 const CODE_CHARS = 'ABCDEFGHJKMNPQRTUVWXYZ2346789'

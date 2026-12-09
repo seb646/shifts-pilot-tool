@@ -242,7 +242,7 @@ export interface User {
 export interface SignupCode {
   id: number;
   /**
-   * e.g., PILOT-0227
+   * e.g., PILOT-1226
    */
   code: string;
   /**
@@ -273,7 +273,7 @@ export interface SignupCode {
 export interface SurveyVersion {
   id: number;
   /**
-   * e.g. “Draft 3 (2026-11-02)” or “Pilot v1.1”.
+   * e.g. “Pilot v0.1”.
    */
   versionLabel: string;
   /**

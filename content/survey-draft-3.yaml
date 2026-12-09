@@ -19,7 +19,7 @@ x-conditions:
   humanDataOrUsers: &humanDataOrUsers { any: [*humanData, *humanUsers] }
   anyIntake: &anyIntake { any: [*humanData, *sites, *humanUsers] }
 
-versionLabel: "Draft 3 (2026-11-02)"
+versionLabel: "Pilot v0.1"
 
 preamble: |
   The SHIFTS Tool is a self-assessment tool for researchers to reflect on their current practices related to equity, diversity, inclusion, and accessibility (EDIA) in research, plan future steps, and learn about best practices and resources as you continue to implement EDIA.

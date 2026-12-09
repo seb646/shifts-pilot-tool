@@ -126,7 +126,7 @@ export const SurveyVersions: CollectionConfig = {
       type: 'text',
       required: true,
       unique: true,
-      admin: { description: 'e.g. “Draft 3 (2026-11-02)” or “Pilot v1.1”.' },
+      admin: { description: 'e.g. “Pilot v0.1”.' },
     },
     {
       name: 'status',

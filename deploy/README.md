@@ -32,6 +32,8 @@ docker compose run --rm tools pnpm bucket
 docker compose run --rm tools pnpm seed
 docker compose run --rm tools pnpm seed:survey
 docker compose run --rm tools pnpm seed:results
+# Optional: a sample participant with a submitted response and an open withdrawal request
+docker compose run --rm tools pnpm seed:sample
 ```
 
 Sign in at `https://<domain>/admin` with `SEED_ADMIN_USERNAME` / `SEED_ADMIN_PASSWORD`.

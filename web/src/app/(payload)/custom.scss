@@ -264,6 +264,8 @@ $nav-rule: rgba(255, 255, 255, 0.08);
 
 .shifts-brand {
   display: block;
+  // The sidebar's column is flex-start, so stretch the link to make its rule full width.
+  align-self: stretch;
   padding: 30px $nav-x 28px;
   border-bottom: 1px solid $nav-rule;
 

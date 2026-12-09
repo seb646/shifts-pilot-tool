@@ -737,19 +737,28 @@ form {
 /* An input with a small link-style control inside its right edge. */
 .field__control {
   position: relative;
+  margin-top: 0.375rem;
 }
 
+/* The margin sits on the wrapper, so the wrapper is exactly the input's box. */
 .field__control input {
+  margin-top: 0;
   padding-right: 8.5rem;
 }
 
+/* Centred on the input: pinned top and bottom with a fixed height and auto margins. */
 button.field__inline-action {
   position: absolute;
-  top: 50%;
+  top: 0;
+  bottom: 0;
   right: 0.375rem;
-  transform: translateY(calc(-50% + 0.1875rem));
-  min-height: 2.25rem;
+  margin: auto 0;
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
+  min-height: 0;
   padding: 0 0.625rem;
+  line-height: 1;
   border: 0;
   border-radius: var(--radius);
   background: none;
