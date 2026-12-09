@@ -84,10 +84,27 @@ describe('reply validation (inline citations)', () => {
     const named = (text: string) => checkArea({ ...goodArea, growthSummary: part(text) }, refs, true).problems
     // Cited, but at the end of the paragraph rather than in the naming sentence.
     expect(named('You can build further strength in this area by using MAIHDA. Evans et al. (2024) describe it. It compares groups [P1].')).toEqual([
-      'growthSummary: the sentence naming Evans et al. (2024) must end with its id (P1 or P2): "Evans et al. (2024) describe it.…"',
+      'growthSummary: the sentence naming Evans et al. (2024) must end with its id (P1 or P2): "Evans et al. (2024) describe it.…" ' +
+        'Credit Evans et al. (2024) only with what its passages say; if the point comes from another passage, name that passage\'s source instead.',
     ])
     // Either passage from the same source will do.
     expect(named('You can build further strength in this area by using MAIHDA, as Evans et al. (2024) describe [P2].')).toEqual([])
+  })
+
+  it('flags a named source that is not among the passages', () => {
+    const refs = [{ id: 'P1', label: 'Albright et al. (2026)' }, { id: 'P2', label: 'Williams-Baron & Saperstein (2026)' }]
+    const named = (text: string) => checkArea({ ...goodArea, growthSummary: part(text) }, refs, true).problems
+    // The training comes from Albright et al., but the text credits a guide it wasn't given.
+    expect(named('The NSERC (n.d.) guide recommends this training for hiring committee members [P1].')).toEqual([
+      'growthSummary names NSERC (n.d.), which is not among the passages supplied. Name only the sources of the passages you cite, and credit each only with what its passages say.',
+    ])
+    // Sources that were supplied are fine, including hyphenated and two-author names.
+    expect(named('As Albright et al. (2026) report, hiring committees complete a module [P1].')).toEqual([])
+    expect(named('Williams-Baron & Saperstein (2026) describe this [P2].')).toEqual([])
+    // An organisation author is matched on any part of its name.
+    const org = [{ id: 'P1', label: 'Social Sciences and Humanities Research Council (2021)' }]
+    const orgPart = { ...goodArea, growthSummary: part('The Research Council (2021) guide sets this out [P1].') }
+    expect(checkArea(orgPart, org, true).problems).toEqual([])
   })
 
   it('splits sentences without breaking at "et al." or initials', () => {

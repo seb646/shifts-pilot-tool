@@ -112,6 +112,13 @@ export function sentences(text: string): string[] {
 
 /** "Evans et al. (2024)" → "Evans" (the part a model reliably reproduces). */
 const labelKey = (label: string) => label.split(/\s+(?:et al\.|and|&|\()/)[0]!.trim()
+
+/**
+ * In-text author–date mentions: "Evans et al. (2024)", "Smith and Jones (2020)",
+ * "Williams-Baron & Saperstein (2026)", "NSERC (n.d.)", "Smith et al. (2025a)".
+ */
+const NAMED_SOURCE =
+  /\b[A-Z][\p{L}'’-]+(?:\s+(?:et al\.|and|&)(?:\s+[A-Z][\p{L}'’-]+)?)?\s+\((?:n\.d\.|\d{4}[a-z]?)\)/gu
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 type FieldCheck = { value: RawCited | null; problems: string[]; invalidIds: string[] }
@@ -164,9 +171,29 @@ function checkCited(raw: unknown, field: string, passages: PassageRef[], rules: 
       named.add(p.label)
       const sameSource = passages.filter((q) => q.label === p.label).map((q) => q.id)
       if (!sameSource.some((id) => cited.has(id)))
-        problems.push(`${field}: the sentence naming ${p.label} must end with its id (${sameSource.join(' or ')}): "${stripMarkers(sentence).slice(0, 80)}…"`)
+        problems.push(
+          `${field}: the sentence naming ${p.label} must end with its id (${sameSource.join(' or ')}): "${stripMarkers(sentence).slice(0, 80)}…" ` +
+            `Credit ${p.label} only with what its passages say; if the point comes from another passage, name that passage's source instead.`,
+        )
     }
   }
+
+  // A source named in the text must be one of the passages supplied: otherwise the reader is
+  // pointed at a work (or a citation) that doesn't support the point.
+  // Compared by author name, without the date: a mention matches a passage if its name is
+  // part of that passage's (so "Council (2020)" matches a multi-word organisation author).
+  const nameOf = (label: string) => label.replace(/\s*\((?:n\.d\.|\d{4}[a-z]?)\)\s*$/, '').trim()
+  const known = passages.filter((p) => p.label).map((p) => nameOf(p.label!))
+  const unknown = new Set<string>()
+  // Only when the passages carry labels (older callers pass bare ids).
+  if (known.length)
+    for (const m of `${stripMarkers(body)} ${stripMarkers(why)}`.matchAll(NAMED_SOURCE)) {
+      if (!known.some((k) => k.includes(nameOf(m[0])))) unknown.add(m[0])
+    }
+  for (const name of unknown)
+    problems.push(
+      `${field} names ${name}, which is not among the passages supplied. Name only the sources of the passages you cite, and credit each only with what its passages say.`,
+    )
   const value =
     stripMarkers(body).length > 0
       ? { text: body, citations: valid, ...(rules.needsRationale ? { rationale: why } : {}) }

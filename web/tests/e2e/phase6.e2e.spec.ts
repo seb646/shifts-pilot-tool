@@ -61,6 +61,8 @@ test.describe('response viewer and exports', () => {
     await expect(staff.getByRole('heading', { name: response.participantId, level: 1 })).toBeVisible()
     await expect(staff.getByRole('heading', { name: 'Scores by section' })).toBeVisible()
     await expect(staff.getByRole('row', { name: /Team and Environment/ })).toContainText('%')
+    // Answer sections after the first start collapsed: open the team section to see II.3.b.
+    await staff.locator('.shifts-viewer__section summary', { hasText: 'Team and Environment' }).click()
     await expect(staff.getByRole('cell', { name: 'II.3.b' })).toBeVisible()
     await expect(staff.getByRole('heading', { name: 'AI feedback report' })).toBeVisible()
     await expectAccessible(staff, '.shifts-viewer')
