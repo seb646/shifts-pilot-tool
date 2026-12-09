@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { signupCodeStatus } from '@/components/admin/StatusPill'
+import { institutionLabel } from '@/lib/institutions'
 
 const now = Date.parse('2026-12-07T12:00:00Z')
 const days = (n: number) => new Date(now + n * 24 * 60 * 60 * 1000).toISOString()
@@ -20,5 +21,19 @@ describe('signup code status pill', () => {
     expect(signupCodeStatus({ active: true, maxUses: 5, useCount: 5 }, now).label).toBe('Used up')
     expect(signupCodeStatus({ active: true, maxUses: 5, useCount: 4 }, now).label).toBe('Active')
     expect(signupCodeStatus({ active: false, expiresAt: days(-1) }, now).label).toBe('Inactive')
+  })
+})
+
+describe('institution names', () => {
+  it('uses full names, never "U of T"', () => {
+    expect(institutionLabel('uoft')).toBe('University of Toronto')
+    expect(institutionLabel('york')).toBe('York University')
+    expect(institutionLabel('other')).toBe('Other')
+  })
+
+  it('shows an unknown code as is, and nothing when empty', () => {
+    expect(institutionLabel('mcgill')).toBe('mcgill')
+    expect(institutionLabel(null)).toBeNull()
+    expect(institutionLabel('')).toBeNull()
   })
 })

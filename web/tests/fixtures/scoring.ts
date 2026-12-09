@@ -30,8 +30,8 @@ export const miniSurvey: SurveyTree = {
           type: 'single',
           prompt: 'Institution',
           options: [
-            { value: 'uoft', label: 'U of T' },
-            { value: 'york', label: 'York' },
+            { value: 'uoft', label: 'University of Toronto' },
+            { value: 'york', label: 'York University' },
           ],
         },
         {

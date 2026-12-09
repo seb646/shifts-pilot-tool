@@ -8,9 +8,9 @@ import type { Response as ResponseDoc, ResultsContent, Score, User } from '@/pay
 
 export type Institution = 'uoft' | 'york'
 
-export const INSTITUTION_NAMES: Record<Institution, { full: string; short: string }> = {
-  uoft: { full: 'University of Toronto', short: 'U of T' },
-  york: { full: 'York University', short: 'York' },
+export const INSTITUTION_NAMES: Record<Institution, { full: string }> = {
+  uoft: { full: 'University of Toronto' },
+  york: { full: 'York University' },
 }
 
 export type ResourceBlock = { intro: string | null; links: { label: string; url: string | null }[] }

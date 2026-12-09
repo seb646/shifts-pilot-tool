@@ -18,11 +18,11 @@ import { loadSurveyTree } from '@/lib/survey/versions'
 import type { Response as ResponseDoc } from '@/payload-types'
 
 import { ResponseActions } from './ResponseActions'
+import { institutionLabel } from '@/lib/institutions'
 import { Pill } from './StatusPill'
 
 const plural = (count: number, one: string) => `${count} ${count === 1 ? one : `${one}s`}`
 
-const INSTITUTIONS: Record<string, string> = { uoft: 'U of T', york: 'York', other: 'Other' }
 
 const when = (iso?: string | null) =>
   iso
@@ -129,9 +129,9 @@ export async function ResponseViewer({ doc, initPageResult }: DocumentViewServer
         </div>
         <div>
           <dt>Status</dt>
-          <dd>
+          <dd className="shifts-meta__pills">
             <Pill value={response.status} />
-            {user?.status && user.status !== 'active' && <> <Pill value={user.status} /></>}
+            {user?.status && user.status !== 'active' && <Pill value={user.status} />}
           </dd>
         </div>
         <div>
@@ -140,7 +140,7 @@ export async function ResponseViewer({ doc, initPageResult }: DocumentViewServer
         </div>
         <div>
           <dt>Institution</dt>
-          <dd>{INSTITUTIONS[response.institution ?? user?.institution ?? ''] ?? '—'}</dd>
+          <dd>{institutionLabel(response.institution ?? user?.institution) ?? '—'}</dd>
         </div>
         <div>
           <dt>Disciplines</dt>

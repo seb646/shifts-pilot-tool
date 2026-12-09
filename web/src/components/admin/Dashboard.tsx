@@ -7,6 +7,7 @@ import React from 'react'
 
 import { userIsAdmin } from '@/access'
 import { execSql } from '@/lib/db'
+import { institutionLabel } from '@/lib/institutions'
 
 import { Pill } from './StatusPill'
 
@@ -14,7 +15,6 @@ const rows = async (payload: Payload, query: ReturnType<typeof sql>) => (await e
 const n = (v: unknown) => Number(v ?? 0)
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
 
-const INSTITUTIONS: Record<string, string> = { uoft: 'U of T', york: 'York', other: 'Other' }
 
 /** "Waiting 3 days" since a request was filed. */
 const waiting = (iso: string) => {
@@ -215,7 +215,7 @@ export async function Dashboard({ initPageResult }: AdminViewServerProps) {
                           <Link href={`/admin/collections/responses/${r.id}`}>{r.participantId ?? `#${r.id}`}</Link>
                         </th>
                         <td>{r.cohort || <span className="shifts-empty">—</span>}</td>
-                        <td>{r.institution ? INSTITUTIONS[r.institution] : <span className="shifts-empty">—</span>}</td>
+                        <td>{institutionLabel(r.institution) ?? <span className="shifts-empty">—</span>}</td>
                         <td>
                           <Pill value={r.status} />
                         </td>

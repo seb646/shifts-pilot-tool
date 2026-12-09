@@ -246,7 +246,7 @@ export interface SignupCode {
    */
   code: string;
   /**
-   * For the team, e.g. "U of T EEB workshop, Jan 14".
+   * For the team, e.g. "University of Toronto EEB workshop, Jan 14".
    */
   label?: string | null;
   /**

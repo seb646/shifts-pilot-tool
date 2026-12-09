@@ -3,7 +3,8 @@
 import { useRowLabel } from '@payloadcms/ui'
 import React from 'react'
 
-const INSTITUTIONS: Record<string, string> = { uoft: 'U of T', york: 'York' }
+import { institutionLabel } from '@/lib/institutions'
+
 const AREAS: Record<string, string> = {
   team: 'Team and Environment',
   design: 'Design and Methodology',
@@ -12,7 +13,7 @@ const AREAS: Record<string, string> = {
   grants: 'Grant Writing and Reporting',
 }
 
-/** “U of T · Dissemination (3 links)” instead of “Resource block 04”. */
+/** “University of Toronto · Dissemination (3 links)” instead of “Resource block 04”. */
 export function ResourceRowLabel() {
   const { data, rowNumber } = useRowLabel<{
     institution?: string
@@ -23,7 +24,7 @@ export function ResourceRowLabel() {
   const links = data.links?.length ?? 0
   return (
     <>
-      {INSTITUTIONS[data.institution] ?? data.institution} · {AREAS[data.sectionKey]} ({links}{' '}
+      {institutionLabel(data.institution)} · {AREAS[data.sectionKey]} ({links}{' '}
       {links === 1 ? 'link' : 'links'})
     </>
   )

@@ -16,7 +16,7 @@ resources:
   - institution: uoft
     sectionKey: team
     intro: >-
-      Consider the EDI training U of T offers on SuccessFactors. Accessibility accommodations can be
+      Consider the EDI training the University of Toronto offers on SuccessFactors. Accessibility accommodations can be
       costly, and researchers shouldn’t have to bear that cost alone: these funds and offices may be
       able to help.
     links:
@@ -30,14 +30,14 @@ resources:
     intro: >-
       The Centre for Community Partnerships can connect you with organizations that would benefit
       from your research. The Media Relations office can help you write a press release when you
-      publish. U of T Libraries has open access agreements with some publishers that can reduce or
+      publish. University of Toronto Libraries has open access agreements with some publishers that can reduce or
       remove the cost of open access.
     links:
       - label: "Centre for Community Partnerships"
         url: "https://www.communitypartnerships.utoronto.ca/faculty-and-instructors/"
       - label: "Media Relations office"
         url: "https://media.utoronto.ca/resources-for-faculty/"
-      - label: "U of T Libraries open access agreements"
+      - label: "University of Toronto Libraries open access agreements"
         url: "https://library.utoronto.ca/copyright/oa-agreements-apc-discounts"
 
   - institution: uoft

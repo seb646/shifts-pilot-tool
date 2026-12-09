@@ -104,6 +104,8 @@ test.describe('response viewer and exports', () => {
     expect(text).not.toContain(username)
 
     await staff.goto('/admin/collections/responses')
+    // The export form starts collapsed under "Export CSV".
+    await staff.locator('.shifts-export summary').click()
     const longDownload = staff.waitForEvent('download')
     await staff.getByRole('button', { name: 'Export long CSV' }).click()
     expect((await longDownload).suggestedFilename()).toMatch(/-long-/)

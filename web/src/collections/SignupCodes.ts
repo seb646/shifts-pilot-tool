@@ -75,7 +75,7 @@ export const SignupCodes: CollectionConfig = {
       name: 'label',
       type: 'text',
       admin: {
-        description: 'For the team, e.g. "U of T EEB workshop, Jan 14".',
+        description: 'For the team, e.g. "University of Toronto EEB workshop, Jan 14".',
         components: { Cell: '/components/admin/Cells#PlainCell' },
       },
     },

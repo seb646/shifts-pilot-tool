@@ -2265,6 +2265,14 @@ $nav-rule: rgba(255, 255, 255, 0.08);
     margin: 2px 0 0;
     font-size: 15px;
   }
+
+  // Two statuses (response, then account) wrap with space between them.
+  .shifts-meta__pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
 }
 
 .shifts-export {

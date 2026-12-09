@@ -299,7 +299,7 @@ describe('who sees percentages', () => {
     )
     expect(view.institution).toBe('uoft')
     expect(view.shareSuccesses?.body).toContain('You are an EDI leader in Dissemination.')
-    // U of T resources from content/results-content.yaml.
+    // University of Toronto resources from content/results-content.yaml.
     const dissemination = view.areas.find((a) => a.key === 'dissemination')!
     expect(dissemination.resources[0].links.map((l) => l.label)).toContain(
       'Centre for Community Partnerships',

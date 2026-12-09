@@ -80,8 +80,8 @@ export function BulkAccountsForm() {
             Institution (optional)
             <select value={institution} onChange={(e) => setInstitution(e.target.value)}>
               <option value="">Set by the survey (I.1)</option>
-              <option value="uoft">U of T</option>
-              <option value="york">York</option>
+              <option value="uoft">University of Toronto</option>
+              <option value="york">York University</option>
             </select>
           </label>
         </div>

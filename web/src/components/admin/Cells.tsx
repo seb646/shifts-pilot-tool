@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import React from 'react'
 
+import { institutionLabel } from '@/lib/institutions'
+
 // Payload shows "<No Label>" for an empty cell. The mockups use a dash.
 
 const dash = <span className="shifts-empty" aria-label="None">—</span>
@@ -50,13 +52,11 @@ export function DayCell(props: CellProps) {
   )
 }
 
-const INSTITUTIONS: Record<string, string> = { uoft: 'U of T', york: 'York', other: 'Other' }
-
-/** Institution select cell: the short name ("U of T"), with a dash when empty. */
+/** Institution select cell: the full name ("University of Toronto"), with a dash when empty. */
 export function InstitutionCell(props: CellProps) {
   const { cellData } = props
   if (typeof cellData !== 'string' || !cellData) return linked(props, dash)
-  return linked(props, <span>{INSTITUTIONS[cellData] ?? cellData}</span>)
+  return linked(props, <span>{institutionLabel(cellData)}</span>)
 }
 
 type Ref = number | string | { id: number | string; [key: string]: unknown } | null | undefined

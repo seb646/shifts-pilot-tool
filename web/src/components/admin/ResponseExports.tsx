@@ -45,8 +45,8 @@ export async function ResponseExports({ payload, user }: ServerProps) {
             Institution
             <select name="institution" defaultValue="">
               <option value="">All</option>
-              <option value="uoft">U of T</option>
-              <option value="york">York</option>
+              <option value="uoft">University of Toronto</option>
+              <option value="york">York University</option>
               <option value="other">Other</option>
             </select>
           </label>
