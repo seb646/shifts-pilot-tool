@@ -99,7 +99,9 @@ export function ResultsToc({ items }: { items: TocItem[] }) {
               onClick={() => setOpen(false)}
             >
               {item.number && <span className="toc__number">{item.number}</span>}
-              <span>{item.label}</span>
+              <span className="toc__label" data-label={item.label}>
+                {item.label}
+              </span>
             </a>
           </li>
         ))}

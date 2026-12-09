@@ -58,6 +58,7 @@ test.describe('Phase 5: AI feedback', () => {
     // Same report after signing out and back in.
     const before = await page.locator('.results-main').innerText()
     await page.getByRole('button', { name: 'Sign out' }).click()
+    await expect(page).toHaveURL(/\/login\?signedOut=1/)
     await logIn(page, username)
     await page.waitForURL((url) => !url.pathname.startsWith('/login'))
     await page.goto('/results')
@@ -94,10 +95,11 @@ test.describe('Phase 5: AI feedback', () => {
     const report = (await (await admin.get(`/api/reports?where[response][equals]=${id}&depth=0`)).json()).docs[0]
 
     await page.getByRole('button', { name: 'Sign out' }).click()
+    await expect(page).toHaveURL(/\/login\?signedOut=1/)
     await page.goto('/admin/login')
     await page.getByLabel('Username').fill(process.env.SEED_ADMIN_USERNAME!)
     await page.getByLabel('Password').fill(process.env.SEED_ADMIN_PASSWORD!)
-    await page.getByRole('button', { name: /log ?in/i }).click()
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     await page.waitForURL(/\/admin(?!\/login)/)
     await page.goto(`/admin/collections/reports/${report.id}`)
     await expect(page.getByRole('heading', { name: 'What each call was given' })).toBeVisible({ timeout: 30_000 })

@@ -70,9 +70,10 @@ export async function next(page: Page, expected: RegExp) {
   await expect(page).toHaveURL(expected)
 }
 
+/** Labels in the survey's step list (current, done and upcoming steps alike). */
 export const stepNames = (page: Page) =>
   page
-    .getByRole('navigation', { name: 'Survey sections' })
-    .getByRole('link')
+    .getByRole('navigation', { name: 'Survey steps' })
+    .locator('.step__label')
     .allInnerTexts()
-    .then((names) => names.map((n) => n.replace(/ \(complete\)$/, '')))
+    .then((names) => names.map((n) => n.replace(/\s*\(complete\)$/, '').trim()))

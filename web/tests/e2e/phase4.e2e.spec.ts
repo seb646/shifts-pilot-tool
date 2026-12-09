@@ -31,11 +31,10 @@ test.describe('themed admin panel', () => {
     await adminLogin(page)
     const dash = page.locator('.shifts-dash')
     await expect(dash.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
-    for (const label of ['Participants', 'Submitted', 'In progress', 'Withdrawal requests'])
+    for (const label of ['Participants', 'Submitted', 'In progress', 'Feedback reports'])
       await expect(dash.locator('.shifts-stat__label', { hasText: label })).toBeVisible()
-    await expect(dash.getByRole('heading', { name: 'Needs attention' })).toBeVisible()
-    await expect(dash.getByRole('heading', { name: 'Recent activity' })).toBeVisible()
-    await expect(dash.getByRole('heading', { name: 'Literature library' })).toBeVisible()
+    for (const heading of ['Responses', 'Literature library', 'Active signup codes'])
+      await expect(dash.getByRole('heading', { name: heading, exact: true })).toBeVisible()
     await expectAccessible(page, '.shifts-dash')
   })
 
@@ -45,26 +44,24 @@ test.describe('themed admin panel', () => {
     const nav = page.locator('.nav')
     await expect(nav.getByRole('img', { name: 'SHIFTS admin home' })).toBeVisible()
     await expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
-    for (const group of ['Pilot', 'Survey', 'Library', 'System'])
-      await expect(nav.locator('.nav-group__label', { hasText: group })).toBeVisible()
+    for (const group of ['Pilot', 'Content'])
+      await expect(nav.locator('.shifts-nav-group__label', { hasText: group })).toBeVisible()
+    for (const link of ['Responses', 'Participants', 'Signup codes', 'Survey', 'Literature library', 'Settings'])
+      await expect(nav.getByRole('link', { name: new RegExp(`^${link}`) }).first()).toBeVisible()
     await expect(nav.locator('.shifts-nav-footer')).toContainText(`Signed in as ${process.env.SEED_ADMIN_USERNAME}`)
     await expect(nav.getByRole('link', { name: 'Log out' })).toHaveAttribute('href', '/admin/logout')
     await expectAccessible(page, '.nav')
   })
 
-  test('on a laptop-width screen the sidebar starts open and the top bar is hidden', async ({ page }) => {
+  test('on a laptop-width screen the sidebar stays open and the top bar is hidden', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await adminLogin(page)
     await page.goto('/admin/collections/signup-codes')
     await expect(page.locator('.template-default--nav-open')).toBeVisible()
     await expect(page.locator('.nav').getByRole('img', { name: 'SHIFTS admin home' })).toBeVisible()
     await expect(page.locator('.app-header')).toBeHidden()
-    // Closing it is remembered for the tab, and the top bar comes back to reopen it.
-    await page.getByRole('button', { name: 'Close Menu' }).first().click()
-    await expect(page.locator('.template-default--nav-open')).toHaveCount(0)
-    await page.reload()
-    await expect(page.locator('.app-header')).toBeVisible()
-    await expect(page.locator('.template-default--nav-open')).toHaveCount(0)
+    // From 1025px up the sidebar can't be collapsed (NavEnhancer), so there's no close button.
+    await expect(page.getByRole('button', { name: 'Close Menu' })).toBeHidden()
   })
 
   test('open withdrawal requests show as a count in the sidebar', async ({ page }) => {
@@ -76,8 +73,8 @@ test.describe('themed admin panel', () => {
     expect(res.ok(), await res.text()).toBe(true)
     await page.setViewportSize({ width: 1600, height: 1000 })
     await adminLogin(page)
-    const link = page.locator('#nav-withdrawal-requests')
-    await expect(link).toHaveAttribute('data-count', /^\d+$/)
+    // The badge is announced as part of the link's name, e.g. "Withdrawals, 2 open".
+    await expect(page.locator('.nav').getByRole('link', { name: /^Withdrawals, \d+ open$/ })).toBeVisible()
   })
 
   test('status columns show labelled pills', async ({ page }) => {

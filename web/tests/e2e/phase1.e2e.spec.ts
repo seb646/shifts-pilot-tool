@@ -102,7 +102,7 @@ test.describe('withdrawal', () => {
     const username = await signUp(page, code)
     await expect(page).toHaveURL(/\/survey\/intake$/)
 
-    await page.getByRole('link', { name: 'Withdraw from the study' }).click()
+    await page.locator('#main').getByRole('link', { name: 'Withdraw from the study' }).click()
     await page.getByRole('button', { name: 'Withdraw from the study' }).click()
     await expect(errorSummary(page)).toContainText('Tick the box')
     await page.getByLabel(/I understand/).check()

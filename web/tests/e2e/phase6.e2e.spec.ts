@@ -58,8 +58,8 @@ test.describe('response viewer and exports', () => {
     const staff = await ctx.newPage()
     await adminLogIn(staff, researcher.username, researcher.password)
     await staff.goto(`/admin/collections/responses/${response.id}`)
-    await expect(staff.getByRole('heading', { name: `Response ${response.participantId}` })).toBeVisible()
-    await expect(staff.getByRole('heading', { name: 'Scores' })).toBeVisible()
+    await expect(staff.getByRole('heading', { name: response.participantId, level: 1 })).toBeVisible()
+    await expect(staff.getByRole('heading', { name: 'Scores by section' })).toBeVisible()
     await expect(staff.getByRole('row', { name: /Team and Environment/ })).toContainText('%')
     await expect(staff.getByRole('cell', { name: 'II.3.b' })).toBeVisible()
     await expect(staff.getByRole('heading', { name: 'AI feedback report' })).toBeVisible()
@@ -118,6 +118,8 @@ test.describe('response viewer and exports', () => {
     }
     // Signed out: sign in at the admin panel.
     await page.getByRole('button', { name: 'Sign out' }).click()
+    // Wait for sign-out to finish, or the next page load can race its redirect to /login.
+    await expect(page).toHaveURL(/\/login\?signedOut=1/)
     await page.goto(`/staff/responses/${response.id}/answers`)
     await expect(page).toHaveURL(/\/admin\/login/)
   })
@@ -217,6 +219,7 @@ test.describe('temporary passwords and bulk accounts', () => {
     await expect(page).toHaveURL(/\/survey$/)
 
     await page.getByRole('button', { name: 'Sign out' }).click()
+    await expect(page).toHaveURL(/\/login\?signedOut=1/)
     await logIn(page, participant.username, chosen)
     await expect(page).toHaveURL(/\/survey(\?welcome=1)?$/)
   })

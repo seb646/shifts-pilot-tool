@@ -11,6 +11,9 @@ import {
   waitForSave,
 } from './survey'
 
+/** Section IV's step label (steps show section titles, without numerals). */
+const DATA_SECTION = 'Research Data & Analysis'
+
 test.describe('survey paths', () => {
   test('Social Science participant with human data: full run with display logic, review and submit', async ({
     page,
@@ -77,12 +80,12 @@ test.describe('survey paths', () => {
     await page.getByLabel(/ready to submit/).check()
     await page.getByRole('button', { name: 'Submit my answers' }).click()
     await expect(page).toHaveURL(/\/results\?submitted=1$/)
-    await expect(page.getByRole('heading', { name: 'Your results' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Your results', exact: true })).toBeVisible()
 
     // A submitted response can't be reopened.
     await page.goto('/survey/team')
     await expect(page).toHaveURL(/\/results$/)
-    await expect(page.getByRole('heading', { name: 'Your results' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Your results', exact: true })).toBeVisible()
 
     // Phase 3: every answer was “I do this sometimes”, so every area is Progressing (60%).
     const results = page.getByRole('table', { name: 'Your progress in each research area' })
@@ -113,6 +116,7 @@ test.describe('survey paths', () => {
 
     // The same results after signing out and back in.
     await page.getByRole('button', { name: 'Sign out' }).click()
+    await expect(page).toHaveURL(/\/login\?signedOut=1/)
     await logIn(page, username)
     await expect(page).toHaveURL(/\/results$/)
     await expect(results.locator('tbody').getByText('Progressing')).toHaveCount(5)
@@ -143,7 +147,7 @@ test.describe('survey paths', () => {
     await expect(question(page, 'III.1')).toBeVisible() // any of I.3–I.5
 
     // Section IV shows because I.5 is Yes; VI.5 d and f don't (no human data).
-    expect(await stepNames(page)).toContain('IV. Research Data & Analysis')
+    expect(await stepNames(page)).toContain(DATA_SECTION)
     await page.goto('/survey/grants')
     await expect(question(page, 'VI.5').getByText('interpreters and transportation')).toHaveCount(0)
   })
@@ -158,13 +162,13 @@ test.describe('survey paths', () => {
       sites: 'No',
       users: 'No',
     })
-    expect(await stepNames(page)).not.toContain('IV. Research Data & Analysis')
+    await expect.poll(() => stepNames(page)).not.toContain(DATA_SECTION)
     // Changing an intake answer shows the section immediately.
     await question(page, 'I.4').getByLabel('Unsure').check()
-    expect(await stepNames(page)).toContain('IV. Research Data & Analysis')
+    await expect.poll(() => stepNames(page)).toContain(DATA_SECTION)
     await question(page, 'I.4').getByLabel('No', { exact: true }).check()
     await waitForSave(page)
-    expect(await stepNames(page)).not.toContain('IV. Research Data & Analysis')
+    await expect.poll(() => stepNames(page)).not.toContain(DATA_SECTION)
 
     await page.goto('/survey/data')
     await expect(page).toHaveURL(/\/survey\/review$/)
@@ -201,6 +205,10 @@ test.describe('saving and resuming', () => {
     const second = await browser.newContext()
     const again = await second.newPage()
     await logIn(again, username, PASSWORD)
+    // Signing in shows where they left off first, then Resume goes back to that page.
+    await expect(again).toHaveURL(/\/survey\?welcome=1$/)
+    await expect(again.getByRole('heading', { name: 'You’re partway through the survey' })).toBeVisible()
+    await again.getByRole('link', { name: 'Resume survey' }).click()
     await expect(again).toHaveURL(/\/survey\/team$/)
     await expect(question(again, 'II.1').getByLabel('I do this consistently')).toBeChecked()
     await expect(

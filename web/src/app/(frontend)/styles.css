@@ -1732,16 +1732,42 @@ main.page:has(.survey-band) {
   }
 }
 
-/* Research team view of a participant's results: a quiet line above the date. */
+/* Research team view of a participant's results: a translucent strip above the date, with
+   a magenta edge, so it reads as a note about the page rather than part of it. */
 .results-hero__staff {
-  margin: 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 2.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: rgba(255, 255, 255, 0.06);
   font-size: 0.9375rem;
   color: var(--on-dark-muted);
 }
 
+.results-hero__staff-icon {
+  flex: none;
+  color: #fff;
+}
+
+.results-hero__staff p {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+
+.results-hero__staff strong {
+  color: #fff;
+}
+
 .results-hero__staff a {
+  flex: none;
   color: #fff;
   font-weight: 700;
+  text-underline-offset: 0.18em;
 }
 
 @media print {
@@ -2370,7 +2396,7 @@ button.button--on-dark:hover {
 .toc {
   position: sticky;
   top: 1.5rem;
-  flex: 0 0 15.5rem;
+  flex: 0 0 16.5rem;
   max-height: calc(100vh - 3rem);
   overflow-y: auto;
   padding: 1.25rem 0.75rem 0.75rem;
@@ -2412,6 +2438,23 @@ button.button--on-dark:hover {
 /* Unnumbered entries (goals, references…) start at the edge rather than in the name column. */
 .toc__list a > span:only-child {
   grid-column: 1 / -1;
+}
+
+/* The current entry is bold. A hidden bold copy of each label reserves that width, so a
+   label wraps the same way whether or not it is current. */
+.toc__label {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.toc__label::after {
+  content: attr(data-label) / '';
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+  user-select: none;
+  pointer-events: none;
 }
 
 .toc__number {
@@ -2705,6 +2748,14 @@ button.button--on-dark:hover {
 
 .area__status strong {
   color: var(--ink);
+}
+
+/* The dot is drawn here, with the same space on both sides as the row's gap. */
+.area__priority::before {
+  content: '·' / '';
+  margin-right: 0.75rem;
+  color: var(--muted);
+  font-weight: 700;
 }
 
 .area h4 {

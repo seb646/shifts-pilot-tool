@@ -109,7 +109,7 @@ export function AreaSection({
         ) : (
           <strong>Not assessed</strong>
         )}
-        {area.priority && <span>· You chose this as a priority</span>}
+        {area.priority && <span className="area__priority">You chose this as a priority</span>}
       </p>
 
       {area.assessed ? (
