@@ -18,6 +18,9 @@ export default defineConfig({
           name: 'int',
           environment: 'node',
           include: ['tests/int/**/*.int.spec.ts'],
+          // The files share one database: run them one at a time, or one file's documents
+          // (created and deleted by the library tests) can turn up in another's searches.
+          fileParallelism: false,
           testTimeout: 30_000,
           hookTimeout: 60_000,
         },

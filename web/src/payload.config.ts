@@ -46,6 +46,12 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: ' · SHIFTS Tool admin',
+      // Without these, Payload uses its own favicon in the admin. Next serves app/icon.png and
+      // app/apple-icon.png at these paths (the participant site picks them up by itself).
+      icons: [
+        { rel: 'icon', type: 'image/png', url: '/icon.png' },
+        { rel: 'apple-touch-icon', type: 'image/png', url: '/apple-icon.png' },
+      ],
     },
     // The mockups are light-only; the TIDE palette isn't tuned for dark mode.
     theme: 'light',
