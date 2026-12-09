@@ -85,7 +85,7 @@ test.describe('survey paths', () => {
     await expect(page.getByRole('heading', { name: 'Your results' })).toBeVisible()
 
     // Phase 3: every answer was “I do this sometimes”, so every area is Progressing (60%).
-    const results = page.getByRole('table', { name: 'Your level in each research area' })
+    const results = page.getByRole('table', { name: 'Your progress in each research area' })
     await expect(results.getByRole('row')).toHaveCount(6) // header + 5 areas
     await expect(results.locator('tbody').getByText('Progressing')).toHaveCount(5)
     await expect(page.getByText('You are consistent in strength across areas.')).toBeVisible()
@@ -98,6 +98,18 @@ test.describe('survey paths', () => {
     expect(rsc).not.toMatch(/percent/i)
     // Participants can't read scores through the API either.
     expect((await page.request.get('/api/scores')).status()).toBe(403)
+
+    // A read-only copy of the submitted answers.
+    await page.getByRole('link', { name: 'View your answers' }).click()
+    await expect(page).toHaveURL(/\/results\/answers$/)
+    await expect(page.getByRole('heading', { name: 'Your answers' })).toBeVisible()
+    await expect(page.getByText('I do this sometimes').first()).toBeVisible()
+    await expect(page.locator('main').getByRole('textbox')).toHaveCount(0)
+    await expect(page.locator('main').getByRole('radio')).toHaveCount(0)
+    await expect(page.locator('main').getByRole('checkbox')).toHaveCount(0)
+    await expectNoSeriousAxeViolations(page)
+    await page.getByRole('link', { name: 'Back to your results' }).first().click()
+    await expect(page).toHaveURL(/\/results$/)
 
     // The same results after signing out and back in.
     await page.getByRole('button', { name: 'Sign out' }).click()

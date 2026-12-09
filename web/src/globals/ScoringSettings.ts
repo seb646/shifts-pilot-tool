@@ -19,9 +19,6 @@ export const ScoringSettings: GlobalConfig = {
   slug: 'scoring-settings',
   label: 'Scoring',
   admin: {
-    group: 'Survey',
-    description:
-      'Changing these doesn’t change stored scores by itself: save, then click “Recompute all scores”.',
     components: {
       elements: { beforeDocumentControls: ['/components/admin/RecomputeScores#RecomputeScores'] },
     },

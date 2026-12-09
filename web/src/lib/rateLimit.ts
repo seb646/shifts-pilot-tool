@@ -24,6 +24,8 @@ export const LIMITS = {
   signupPerCode: limit(60, 5),
   // "Generate one" on the signup form: a room on one network may press it many times.
   suggestPerIp: limit(120, 5),
+  // Results PDFs are built on each click; this only stops runaway repeat requests.
+  reportPerUser: limit(30, 15),
 } satisfies Record<string, Limit>
 
 export class RateLimiter {

@@ -59,11 +59,8 @@ export const Reports: CollectionConfig = {
   slug: 'reports',
   labels: { singular: 'Report', plural: 'Reports' },
   admin: {
-    group: 'Data tables',
     useAsTitle: 'id',
     defaultColumns: ['id', 'response', 'status', 'generationModel', 'promptVersion', 'generatedAt'],
-    description:
-      'AI feedback for each submitted response, with the passages each part was given. Regenerate replaces a report (for example after changing the prompt or model).',
     components: {
       edit: { beforeDocumentControls: ['/components/admin/ReportActions#ReportActions'] },
     },

@@ -5,9 +5,8 @@ import React from 'react'
 import { questionAnchor, sectionHref } from '@/lib/survey/navigation'
 import { currentSurvey } from '@/lib/survey/request'
 import { markSection } from '@/lib/survey/responses'
-import { SCALES } from '@/lib/survey/scales'
 import {
-  choiceOptions,
+  answerLabels,
   computeVisibility,
   liveItems,
   liveQuestions,
@@ -21,13 +20,8 @@ import { JOIN_STEP, REVIEW_STEP, sectionLabel } from '@/lib/survey/steps'
 export const metadata = { title: 'Review and submit · SHIFTS Tool' }
 
 function labelFor(question: SurveyQuestion, value: AnswerValue | undefined): string {
-  if (value == null || (Array.isArray(value) && !value.length)) return 'Not answered'
-  const options =
-    question.type === 'likert' || question.type === 'matrix'
-      ? SCALES[question.scale ?? 'withNA']
-      : choiceOptions(question)
-  const label = (v: string) => options.find((o) => o.value === v)?.label ?? v
-  return Array.isArray(value) ? value.map(label).join(', ') : label(value)
+  const labels = answerLabels(question, value)
+  return labels.length ? labels.join(', ') : 'Not answered'
 }
 
 export default async function ReviewPage() {

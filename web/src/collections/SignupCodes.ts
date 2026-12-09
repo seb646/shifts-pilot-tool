@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { isAdmin, isAdminOrResearcher } from '@/access'
 import { auditHooks } from '@/hooks/audit'
-import { CODE_EXAMPLE } from '@/lib/signupCode'
+import { CODE_EXAMPLE, generateCode } from '@/lib/signupCode'
 
 /**
  * Codes are compared case-insensitively. They are stored upper-case, with each run of
@@ -21,10 +21,12 @@ export const SignupCodes: CollectionConfig = {
   slug: 'signup-codes',
   labels: { singular: 'Signup code', plural: 'Signup codes' },
   admin: {
-    group: 'Pilot',
     useAsTitle: 'code',
-    defaultColumns: ['code', 'label', 'cohort', 'useCount', 'maxUses', 'expiresAt', 'active'],
-    description: 'Show a code on screen in a session; participants enter it to create an account.',
+    defaultColumns: ['code', 'label', 'cohort', 'useCount', 'expiresAt', 'status', 'actions'],
+    components: {
+      // "New signup code" under the table, as in the mockups (admins only).
+      afterList: ['/components/admin/SignupCodeAdmin#NewSignupCodePanel'],
+    },
   },
   access: {
     read: isAdminOrResearcher,
@@ -34,8 +36,20 @@ export const SignupCodes: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [
-      ({ data }) => {
+      async ({ data, operation, req }) => {
         if (data && typeof data.code === 'string') data.code = normalizeCode(data.code)
+        // A new code left blank gets a generated one (the list's "New signup code" form).
+        if (data && operation === 'create' && !data.code) {
+          for (let tries = 0; tries < 8 && !data.code; tries++) {
+            const candidate = generateCode()
+            const { totalDocs } = await req.payload.count({
+              collection: 'signup-codes',
+              where: { code: { equals: candidate } },
+              req,
+            })
+            if (!totalDocs) data.code = candidate
+          }
+        }
         return data
       },
     ],
@@ -76,6 +90,7 @@ export const SignupCodes: CollectionConfig = {
     {
       name: 'expiresAt',
       type: 'date',
+      label: 'Expires',
       admin: {
         position: 'sidebar',
         date: { pickerAppearance: 'dayAndTime' },
@@ -96,16 +111,39 @@ export const SignupCodes: CollectionConfig = {
     {
       name: 'useCount',
       type: 'number',
+      label: 'Uses',
       defaultValue: 0,
       required: true,
       access: { create: () => false, update: () => false },
-      admin: { position: 'sidebar', readOnly: true },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        // "12 / 40": uses against the maximum.
+        components: { Cell: '/components/admin/SignupCodeAdmin#UsesCell' },
+      },
     },
     {
       name: 'active',
       type: 'checkbox',
       defaultValue: true,
       admin: { position: 'sidebar', components: { Cell: '/components/admin/StatusPill#SignupCodeStatusCell' } },
+    },
+    // List-only columns: they hold no data and don't show in the edit form.
+    {
+      name: 'status',
+      type: 'ui',
+      label: 'Status',
+      admin: {
+        components: { Cell: '/components/admin/StatusPill#SignupCodeStatusCell' },
+      },
+    },
+    {
+      name: 'actions',
+      type: 'ui',
+      label: 'Actions',
+      admin: {
+        components: { Cell: '/components/admin/SignupCodeAdmin#CodeActionsCell' },
+      },
     },
   ],
 }

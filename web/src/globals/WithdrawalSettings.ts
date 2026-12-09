@@ -10,9 +10,6 @@ export const WithdrawalSettings: GlobalConfig = {
   slug: 'withdrawal-settings',
   label: 'Withdrawal settings',
   admin: {
-    group: 'System',
-    description:
-      'Applies to withdrawals completed from now on. Keep it in line with the consent form. Backups and exports made before a withdrawal are not changed by either option.',
   },
   access: { read: isAdminOrResearcher, update: isAdmin },
   versions: { max: 25 },

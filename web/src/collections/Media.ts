@@ -9,7 +9,6 @@ import { isAdmin, isAdminOrResearcher } from '@/access'
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Media file', plural: 'Media' },
-  admin: { group: 'Data tables' },
   access: {
     read: isAdminOrResearcher,
     create: isAdmin,

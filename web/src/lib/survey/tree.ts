@@ -1,5 +1,5 @@
 import { conditionErrors, isVisible, referencedQuestions } from './conditions'
-import { isScaleKey, scaleValues, YES_NO_OPTIONS } from './scales'
+import { isScaleKey, SCALES, scaleValues, YES_NO_OPTIONS } from './scales'
 import {
   answerKeyFor,
   type AnswerMap,
@@ -15,6 +15,17 @@ export const liveQuestions = (section: SurveySection) =>
   section.questions.filter((q) => !q.archived)
 export const liveItems = (question: SurveyQuestion) =>
   (question.items ?? []).filter((i) => !i.archived)
+
+/** The option labels a participant picked, in display order (empty when unanswered). */
+export function answerLabels(question: SurveyQuestion, value: AnswerValue | undefined): string[] {
+  if (value == null) return []
+  const options =
+    question.type === 'likert' || question.type === 'matrix'
+      ? SCALES[question.scale ?? 'withNA']
+      : choiceOptions(question)
+  const label = (v: string) => options.find((o) => o.value === v)?.label ?? v
+  return (Array.isArray(value) ? value : [value]).map(label)
+}
 
 /** The values a question (or one of its matrix rows) accepts. */
 export function allowedValues(question: SurveyQuestion): string[] {

@@ -57,7 +57,7 @@ const SECTION_ORDER = ['team', 'design', 'data', 'dissemination', 'grants']
  */
 export async function loadResultsView(
   payload: Payload,
-  user: User,
+  user: Pick<User, 'institution'>,
   response: ResponseDoc,
 ): Promise<ResultsView> {
   const [answers, content, stored] = await Promise.all([

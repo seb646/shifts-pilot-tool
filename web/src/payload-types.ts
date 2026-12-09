@@ -157,8 +157,6 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Open a response to see its answers, scores and report. Exports use participant IDs, never usernames, and each one is recorded in the audit log.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "responses".
  */
@@ -193,8 +191,6 @@ export interface Response {
   createdAt: string;
 }
 /**
- * Participants sign up with a signup code. Usernames should be pseudonymous; no names or emails are collected.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -240,8 +236,6 @@ export interface User {
   collection: 'users';
 }
 /**
- * Show a code on screen in a session; participants enter it to create an account.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "signup-codes".
  */
@@ -273,8 +267,6 @@ export interface SignupCode {
   createdAt: string;
 }
 /**
- * Only one version is published at a time. Published and archived versions are locked: duplicate one as a draft to edit it, then publish the draft.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "survey-versions".
  */
@@ -305,8 +297,6 @@ export interface SurveyVersion {
   createdAt: string;
 }
 /**
- * Data-removal requests filed by participants. Open a request to see what will be removed, then complete it. Each completed withdrawal is recorded in the audit log.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "withdrawal-requests".
  */
@@ -342,8 +332,6 @@ export interface WithdrawalRequest {
   createdAt: string;
 }
 /**
- * One page of the survey each. Filter by version to see one survey at a time.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "survey-sections".
  */
@@ -413,8 +401,6 @@ export interface SurveySection {
   createdAt: string;
 }
 /**
- * Questions with answers can be archived but not deleted. Edit questions on a draft version, then publish it.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "survey-questions".
  */
@@ -528,8 +514,6 @@ export interface SurveyQuestion {
   createdAt: string;
 }
 /**
- * Each document is extracted, split into chunks and embedded for AI feedback. Filter by Status to find failures; Retry processes a document again. Deleting a document deletes its chunks.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "documents".
  */
@@ -616,8 +600,6 @@ export interface Document {
   focalY?: number | null;
 }
 /**
- * Written automatically. Entries cannot be edited or deleted.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-log".
  */
@@ -645,8 +627,6 @@ export interface AuditLog {
   createdAt: string;
 }
 /**
- * Read-only. The passages retrieval searches, in document order. Useful for spot-checking extraction.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "chunks".
  */
@@ -664,8 +644,6 @@ export interface Chunk {
   createdAt: string;
 }
 /**
- * Raw section percentages for each submitted response (participants see bands only). Written on submit; recompute from Scoring settings after changing them.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "scores".
  */
@@ -712,8 +690,6 @@ export interface Score {
   createdAt: string;
 }
 /**
- * AI feedback for each submitted response, with the passages each part was given. Regenerate replaces a report (for example after changing the prompt or model).
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "reports".
  */
@@ -775,8 +751,6 @@ export interface Report {
   createdAt: string;
 }
 /**
- * Read-only. Matrix rows are stored individually, e.g. II.3.b.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "answers".
  */
@@ -1447,8 +1421,6 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Changing these doesn’t change stored scores by itself: save, then click “Recompute all scores”.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "scoring-settings".
  */
@@ -1466,8 +1438,6 @@ export interface ScoringSetting {
   createdAt?: string | null;
 }
 /**
- * Shown on every participant’s results page. Changes appear immediately, including for participants who have already submitted.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "results-content".
  */
@@ -1508,8 +1478,6 @@ export interface ResultsContent {
   createdAt?: string | null;
 }
 /**
- * Applies to withdrawals completed from now on. Keep it in line with the consent form. Backups and exports made before a withdrawal are not changed by either option.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "withdrawal-settings".
  */

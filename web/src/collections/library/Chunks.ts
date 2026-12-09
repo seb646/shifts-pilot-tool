@@ -11,11 +11,8 @@ export const Chunks: CollectionConfig = {
   slug: 'chunks',
   labels: { singular: 'Chunk', plural: 'Chunks' },
   admin: {
-    group: 'Data tables',
     useAsTitle: 'heading',
     defaultColumns: ['document', 'ordinal', 'page', 'heading', 'tokenCount'],
-    description:
-      'Read-only. The passages retrieval searches, in document order. Useful for spot-checking extraction.',
   },
   defaultSort: 'ordinal',
   access: {

@@ -33,17 +33,22 @@ export function BulkAccountsView({ initPageResult, params, searchParams }: Admin
         <div className="shifts-page-head">
           <div>
             <h1>Create accounts in bulk</h1>
-            {allowed && (
-              <p>
-                For a session where participants shouldn’t sign up themselves. Paste usernames (one
-                per line) or choose a CSV whose first column is the username. Each account gets a
-                temporary password that the participant changes when they first sign in. Usernames
-                should be pseudonymous: no names or emails.
-              </p>
-            )}
           </div>
         </div>
-        {allowed ? <BulkAccountsForm /> : <p>Only admins can create accounts.</p>}
+        {allowed ? (
+          <>
+            {/* What the form does: a note for the form, not part of the page header. */}
+            <p className="shifts-form-intro">
+              For a session where participants shouldn’t sign up themselves. Paste usernames (one per
+              line) or choose a CSV whose first column is the username. Each account gets a temporary
+              password that the participant changes when they first sign in. Usernames should be
+              pseudonymous: no names or emails.
+            </p>
+            <BulkAccountsForm />
+          </>
+        ) : (
+          <p>Only admins can create accounts.</p>
+        )}
       </Gutter>
     </DefaultTemplate>
   )

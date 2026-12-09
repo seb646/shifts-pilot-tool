@@ -49,7 +49,7 @@ export function StatusCell({ cellData }: { cellData?: unknown }) {
 
 /** List-view cell for an on/off checkbox such as a user's Active. */
 export function ActiveCell({ cellData }: { cellData?: unknown }) {
-  return cellData === false ? <Pill value="off">Off</Pill> : <Pill value="active">Active</Pill>
+  return cellData === false ? <Pill value="off">Inactive</Pill> : <Pill value="active">Active</Pill>
 }
 
 const SOON_MS = 7 * 24 * 60 * 60 * 1000
@@ -61,9 +61,9 @@ type CodeRow = {
   useCount?: number | null
 }
 
-/** What a signup code's status pill says: Active, Expires soon, Expired, Used up or Off. */
+/** What a signup code's status pill says: Active, Expires soon, Expired, Used up or Inactive. */
 export function signupCodeStatus(row: CodeRow, now = Date.now()) {
-  if (row.active === false) return { tone: 'off', label: 'Off' }
+  if (row.active === false) return { tone: 'off', label: 'Inactive' }
   const expires = row.expiresAt ? new Date(row.expiresAt).getTime() : null
   if (expires !== null && expires <= now) return { tone: 'expired', label: 'Expired' }
   if (row.maxUses && (row.useCount ?? 0) >= row.maxUses) return { tone: 'expired', label: 'Used up' }

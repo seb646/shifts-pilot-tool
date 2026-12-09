@@ -8,56 +8,18 @@ import React from 'react'
 import { userIsAdmin } from '@/access'
 import { execSql } from '@/lib/db'
 
+import { Pill } from './StatusPill'
+
 const rows = async (payload: Payload, query: ReturnType<typeof sql>) => (await execSql(payload, query)).rows
 const n = (v: unknown) => Number(v ?? 0)
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
 
-const VERBS: Record<string, string> = {
-  create: 'created',
-  update: 'updated',
-  delete: 'deleted',
-  reset: 'reset',
-  retry: 'retried processing of',
-  refetch: 're-fetched',
-  import: 'imported into',
-  recompute: 'recomputed',
-  publish: 'published',
-  duplicate: 'duplicated',
-  export: 'exported',
-  complete: 'completed',
-  'temporary-password': 'set a temporary password for',
-}
-const NOUNS: Record<string, string> = {
-  users: 'an account',
-  'signup-codes': 'a signup code',
-  'withdrawal-requests': 'a withdrawal request',
-  responses: 'a response',
-  documents: 'a library document',
-  'survey-versions': 'a survey version',
-  'survey-questions': 'a survey question',
-  'survey-sections': 'a survey section',
-  'scoring-settings': 'the scoring settings',
-  'withdrawal-settings': 'the withdrawal settings',
-  scores: 'scores',
-}
+const INSTITUTIONS: Record<string, string> = { uoft: 'U of T', york: 'York', other: 'Other' }
 
-/** "signup-codes.create" → "created a signup code". */
-function describe(action: string, target: string) {
-  const [collection = target, verb = ''] = action.split('.')
-  if (action === 'documents.import') return 'imported library documents'
-  if (action === 'documents.retry-failed') return 'retried failed library documents'
-  if (action === 'responses.export') return 'exported responses'
-  if (action === 'users.bulk-create') return 'created accounts in bulk'
-  const noun = NOUNS[collection] ?? collection.replace(/-/g, ' ')
-  return `${VERBS[verb] ?? verb} ${noun}`
-}
-
-/** Self-signups are logged with the actor "signup"; show them as a participant. */
-const actor = (label: unknown) => {
-  const name = String(label ?? 'system')
-  return name === 'signup'
-    ? { name: 'A participant', initials: 'P', staff: false }
-    : { name, initials: name.slice(0, 2).toUpperCase(), staff: true }
+/** "Waiting 3 days" since a request was filed. */
+const waiting = (iso: string) => {
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
+  return days < 1 ? 'today' : `waiting ${plural(days, 'day')}`
 }
 
 const when = (iso: string) => {
@@ -68,7 +30,7 @@ const when = (iso: string) => {
     : d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'America/Toronto' })
 }
 
-/** The admin home page: pilot numbers, what needs attention, recent activity, library status. */
+/** The admin home page: open withdrawals, pilot numbers, the newest responses, library status, codes. */
 export async function Dashboard({ initPageResult }: AdminViewServerProps) {
   // Payload wraps the dashboard in its page template itself (unlike other custom views).
   const { req } = initPageResult
@@ -92,15 +54,16 @@ export async function Dashboard({ initPageResult }: AdminViewServerProps) {
   const lib = Object.fromEntries(library.map((r) => [String(r.status), n(r.n)]))
   const libTotal = library.reduce((t, r) => t + n(r.n), 0)
   const libWorking = n(lib.pending) + n(lib.parsed)
-  const [withdrawals] = await rows(
+  // Open withdrawal requests, oldest first: participants are waiting on these.
+  const pending = await rows(
     payload,
-    sql`SELECT count(*) AS open FROM withdrawal_requests WHERE status = 'open'`,
+    sql`SELECT id, participant_id, requested_at FROM withdrawal_requests
+        WHERE status = 'open' ORDER BY requested_at`,
   )
-  const expiring = await rows(
-    payload,
-    sql`SELECT id, code, expires_at FROM signup_codes
-        WHERE active AND expires_at BETWEEN now() AND now() + interval '7 days' ORDER BY expires_at`,
-  )
+  // Feedback reports by status, for the fourth figure.
+  const reportRows = await rows(payload, sql`SELECT status, count(*)::int AS n FROM reports GROUP BY status`)
+  const reports = Object.fromEntries(reportRows.map((r) => [String(r.status), n(r.n)]))
+  const reportsWorking = n(reports.queued) + n(reports.generating)
   const codes = admin
     ? await rows(
         payload,
@@ -109,36 +72,19 @@ export async function Dashboard({ initPageResult }: AdminViewServerProps) {
             ORDER BY created_at DESC LIMIT 4`,
       )
     : []
-  const activity = admin
-    ? await rows(
-        payload,
-        sql`SELECT actor_label, action, target_collection, at FROM audit_log ORDER BY at DESC LIMIT 6`,
-      )
-    : []
+  const latest = (
+    await payload.find({
+      collection: 'responses',
+      sort: '-startedAt',
+      limit: 8,
+      depth: 0,
+      select: { participantId: true, cohort: true, institution: true, status: true, startedAt: true, submittedAt: true },
+    })
+  ).docs
 
   const participants = n(people?.participants)
   const submitted = n(responses?.submitted)
-  const openWithdrawals = n(withdrawals?.open)
-
-  const attention: { text: string; href: string; action: string }[] = []
-  if (openWithdrawals)
-    attention.push({
-      text: `${plural(openWithdrawals, 'withdrawal request')} waiting`,
-      href: '/admin/collections/withdrawal-requests?where[status][equals]=open',
-      action: 'Review',
-    })
-  if (lib.failed)
-    attention.push({
-      text: `${plural(lib.failed, 'library document')} failed to process`,
-      href: '/admin/collections/documents?where[status][equals]=failed',
-      action: 'Review',
-    })
-  for (const code of expiring)
-    attention.push({
-      text: `Code ${code.code} expires ${when(String(code.expires_at))}`,
-      href: `/admin/collections/signup-codes/${code.id}`,
-      action: 'Extend',
-    })
+  const openWithdrawals = pending.length
 
   const pct = participants ? Math.round((submitted / participants) * 100) : 0
   const legend = [
@@ -174,11 +120,37 @@ export async function Dashboard({ initPageResult }: AdminViewServerProps) {
 
       <div className="shifts-page-head">
         <div>
-          <p className="shifts-kicker">SHIFTS pilot</p>
           <h1>Dashboard</h1>
-          <p>Where the pilot stands today. Figures update each time you open this page.</p>
         </div>
       </div>
+
+      {openWithdrawals > 0 && (
+        <section className="shifts-wd-alert" aria-labelledby="wd-alert">
+          <div className="shifts-wd-alert__body">
+            <h2 id="wd-alert">
+              {openWithdrawals === 1
+                ? '1 participant has asked to withdraw'
+                : `${openWithdrawals} participants have asked to withdraw`}
+            </h2>
+            <p>Their account and answers are kept until someone completes the withdrawal. Exports already leave them out.</p>
+            <ul>
+              {pending.slice(0, 5).map((w) => (
+                <li key={String(w.id)}>
+                  <Link href={`/admin/collections/withdrawal-requests?id=${w.id}`}>
+                    {String(w.participant_id ?? `Request ${w.id}`)}
+                  </Link>
+                  <span>
+                    requested {when(String(w.requested_at))} · {waiting(String(w.requested_at))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Link className="shifts-btn shifts-btn--accent" href="/admin/collections/withdrawal-requests">
+            Review {openWithdrawals === 1 ? 'request' : 'requests'}
+          </Link>
+        </section>
+      )}
 
       <div className="shifts-stats">
         <div className="shifts-card shifts-stat">
@@ -200,73 +172,64 @@ export async function Dashboard({ initPageResult }: AdminViewServerProps) {
           <p className="shifts-stat__note">Started, not yet submitted</p>
         </div>
         <div className="shifts-card shifts-stat">
-          <p className="shifts-stat__label">Withdrawal requests</p>
-          <p className="shifts-stat__value">{openWithdrawals}</p>
+          <p className="shifts-stat__label">Feedback reports</p>
+          <p className="shifts-stat__value">{n(reports.ready)}</p>
           <p className="shifts-stat__note">
-            {openWithdrawals ? (
-              <Link href="/admin/collections/withdrawal-requests?where[status][equals]=open">Review</Link>
+            {n(reports.failed) > 0 ? (
+              <Link href="/admin/collections/reports?where[status][equals]=failed">
+                {plural(n(reports.failed), 'failed', 'failed')}
+              </Link>
             ) : (
-              'None open'
+              'Ready to read'
             )}
+            {reportsWorking > 0 ? ` · ${reportsWorking} being written` : ''}
           </p>
         </div>
       </div>
 
       <div className="shifts-dash__cols">
         <div className="shifts-dash__main">
-          <section
-            className={`shifts-card shifts-attention${attention.length ? ' shifts-attention--warn' : ''}`}
-            aria-labelledby="attention"
-          >
-            <h2 id="attention">Needs attention</h2>
-            {attention.length ? (
-              <ul>
-                {attention.map((a) => (
-                  <li key={a.text}>
-                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 3l10 18H2z" />
-                      <path d="M12 10v5M12 18h.01" />
-                    </svg>
-                    <span>{a.text}</span>
-                    <Link className="shifts-btn shifts-btn--small" href={a.href}>
-                      {a.action}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+          <section className="shifts-card shifts-card--flush" aria-labelledby="dash-responses">
+            <div className="shifts-card__head">
+              <h2 id="dash-responses">Responses</h2>
+              <Link href="/admin/collections/responses">All responses</Link>
+            </div>
+            {latest.length ? (
+              <div className="shifts-dash-responses">
+                <table>
+                  <caption className="visually-hidden">Newest responses first</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Participant</th>
+                      <th scope="col">Cohort</th>
+                      <th scope="col">Institution</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Started</th>
+                      <th scope="col">Submitted</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {latest.map((r) => (
+                      <tr key={r.id}>
+                        <th scope="row">
+                          <Link href={`/admin/collections/responses/${r.id}`}>{r.participantId ?? `#${r.id}`}</Link>
+                        </th>
+                        <td>{r.cohort || <span className="shifts-empty">—</span>}</td>
+                        <td>{r.institution ? INSTITUTIONS[r.institution] : <span className="shifts-empty">—</span>}</td>
+                        <td>
+                          <Pill value={r.status} />
+                        </td>
+                        <td>{when(r.startedAt)}</td>
+                        <td>{r.submittedAt ? when(r.submittedAt) : <span className="shifts-empty">—</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : (
-              <p className="shifts-muted">Nothing needs attention.</p>
+              <p className="shifts-muted shifts-card__pad">No responses yet.</p>
             )}
           </section>
-
-          {admin && (
-            <section className="shifts-card shifts-card--flush" aria-labelledby="activity">
-              <div className="shifts-card__head">
-                <h2 id="activity">Recent activity</h2>
-                <Link href="/admin/collections/audit-log">Full audit log</Link>
-              </div>
-              {activity.length ? (
-                <ul className="shifts-activity">
-                  {activity.map((a, i) => {
-                    const who = actor(a.actor_label)
-                    return (
-                      <li key={i}>
-                        <span className={`shifts-avatar${who.staff ? ' shifts-avatar--staff' : ''}`} aria-hidden="true">
-                          {who.initials}
-                        </span>
-                        <span className="shifts-activity__text">
-                          <strong>{who.name}</strong> {describe(String(a.action), String(a.target_collection))}
-                        </span>
-                        <span className="shifts-activity__when">{when(String(a.at))}</span>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <p className="shifts-muted shifts-card__pad">No activity yet.</p>
-              )}
-            </section>
-          )}
         </div>
 
         <div className="shifts-dash__side">

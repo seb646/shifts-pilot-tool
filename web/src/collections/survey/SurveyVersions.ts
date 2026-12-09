@@ -38,12 +38,10 @@ export const SurveyVersions: CollectionConfig = {
   slug: 'survey-versions',
   labels: { singular: 'Survey version', plural: 'Survey versions' },
   admin: {
-    group: 'Survey',
     useAsTitle: 'versionLabel',
     defaultColumns: ['versionLabel', 'status', 'publishedAt', 'updatedAt'],
-    description:
-      'Only one version is published at a time. Published and archived versions are locked: duplicate one as a draft to edit it, then publish the draft.',
     components: {
+      beforeListTable: ['/components/admin/survey/SurveyEditorLink#SurveyEditorLink'],
       edit: { beforeDocumentControls: ['/components/admin/VersionActions#VersionActions'] },
     },
   },

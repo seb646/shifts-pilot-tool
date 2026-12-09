@@ -17,11 +17,8 @@ export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Account', plural: 'Accounts' },
   admin: {
-    group: 'Pilot',
     useAsTitle: 'username',
     defaultColumns: ['username', 'role', 'status', 'cohort', 'createdAt'],
-    description:
-      'Participants sign up with a signup code. Usernames should be pseudonymous; no names or emails are collected.',
     components: {
       Description: '/components/admin/AccountActions#AccountsDescription',
       edit: { beforeDocumentControls: ['/components/admin/AccountActions#AccountActions'] },

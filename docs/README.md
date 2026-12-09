@@ -1,5 +1,6 @@
 # Docs
 
+- `development.md`: developer guide (stack, setup, scripts, how each part works).
 - **Build plan**: the *SHIFTS Tool — Build Plan* doc (main tab plus per-phase details). Start each
   coding session from the main tab and the section for the phase being built.
 - `runbook.md` (Phase 7): deploy, update, backup, restore, rotate secrets, create the first admin.

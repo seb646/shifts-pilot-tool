@@ -8,18 +8,31 @@ import type { WithdrawalPreview } from '@/lib/admin/withdrawals'
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
+type DetailsProps = {
+  id: number | string
+  /** Counts saved on the request when it was completed. */
+  removed?: Record<string, number> | null
+  outcome?: string | null
+  /** Inside the withdrawal queue's card: no card of its own, smaller headings. */
+  embedded?: boolean
+  /** Shown before the Complete button (the queue's notes). */
+  children?: React.ReactNode
+}
+
 /**
- * At the top of a withdrawal request: what completing it will remove (or what it removed),
- * and “Complete withdrawal” for admins. Researchers see the same information, read-only.
+ * What completing a withdrawal will remove (or what it removed), and “Complete withdrawal” for
+ * admins. Researchers see the same information, read-only. Used on the request's own page
+ * (WithdrawalPanel) and in the withdrawal queue.
  */
-export function WithdrawalPanel() {
-  const { id, savedDocumentData } = useDocumentInfo()
+export function WithdrawalDetails({ id, removed = null, outcome = null, embedded = false, children }: DetailsProps) {
   const { user } = useAuth()
   const router = useRouter()
   const [preview, setPreview] = useState<WithdrawalPreview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const admin = (user as { role?: string } | null)?.role === 'admin'
+  const Heading = embedded ? 'h3' : 'h2'
+  const sectionClass = `${embedded ? '' : 'shifts-card '}shifts-withdrawal${embedded ? ' shifts-withdrawal--embedded' : ''}`
 
   const load = useCallback(() => {
     if (!id) return
@@ -34,12 +47,10 @@ export function WithdrawalPanel() {
   if (error) return <p className="shifts-error">Couldn’t load what this withdrawal covers ({error}).</p>
   if (!preview) return <p className="shifts-muted">Loading…</p>
 
-  const removed = (savedDocumentData?.removed ?? null) as Record<string, number> | null
   if (preview.status === 'completed') {
-    const outcome = savedDocumentData?.outcome as string | undefined
     return (
-      <section className="shifts-card shifts-withdrawal shifts-withdrawal--done" aria-labelledby="wd-h">
-        <h2 id="wd-h">Withdrawal completed{outcome ? ` (${outcome})` : ''}</h2>
+      <section className={`${sectionClass} shifts-withdrawal--done`} aria-labelledby="wd-h">
+        <Heading id="wd-h">Withdrawal completed{outcome ? ` (${outcome})` : ''}</Heading>
         {removed && (
           <ul>
             {removed.accounts ? <li>The participant account was deleted.</li> : <li>The account had already been removed.</li>}
@@ -55,6 +66,7 @@ export function WithdrawalPanel() {
             </li>
           </ul>
         )}
+        {children}
       </section>
     )
   }
@@ -86,10 +98,10 @@ export function WithdrawalPanel() {
   }
 
   return (
-    <section className="shifts-card shifts-withdrawal" aria-labelledby="wd-h">
-      <h2 id="wd-h">
+    <section className={sectionClass} aria-labelledby="wd-h">
+      <Heading id="wd-h">
         Completing this withdrawal will {anonymize ? 'anonymize and delete' : 'delete'}
-      </h2>
+      </Heading>
       {!preview.accountExists ? (
         <p>The account no longer exists. Completing the request only marks it as done.</p>
       ) : anonymize ? (
@@ -127,6 +139,7 @@ export function WithdrawalPanel() {
         Mode: <strong>{anonymize ? 'Anonymize' : 'Delete'}</strong> (Pilot → Withdrawal settings). Backups and
         exports made before now are not changed.
       </p>
+      {children}
       {admin ? (
         <button type="button" className="shifts-btn shifts-btn--danger" disabled={busy} onClick={complete}>
           {busy ? 'Completing…' : 'Complete withdrawal'}
@@ -135,5 +148,18 @@ export function WithdrawalPanel() {
         <p className="shifts-muted">Only admins can complete withdrawals.</p>
       )}
     </section>
+  )
+}
+
+/** At the top of a withdrawal request's own page. */
+export function WithdrawalPanel() {
+  const { id, savedDocumentData } = useDocumentInfo()
+  if (!id) return null
+  return (
+    <WithdrawalDetails
+      id={id}
+      removed={(savedDocumentData?.removed ?? null) as Record<string, number> | null}
+      outcome={(savedDocumentData?.outcome as string | undefined) ?? null}
+    />
   )
 }

@@ -166,12 +166,9 @@ export const Documents: CollectionConfig = {
   slug: 'documents',
   labels: { singular: 'Document', plural: 'Documents' },
   admin: {
-    group: 'Library',
     useAsTitle: 'title',
     defaultColumns: ['title', 'status', 'type', 'areas', 'year', 'chunkCount', 'updatedAt'],
     listSearchableFields: ['title', 'authors', 'sourceId', 'filename'],
-    description:
-      'Each document is extracted, split into chunks and embedded for AI feedback. Filter by Status to find failures; Retry processes a document again. Deleting a document deletes its chunks.',
     components: {
       beforeListTable: ['/components/admin/LibraryListHeader#LibraryListHeader'],
       edit: { beforeDocumentControls: ['/components/admin/DocumentActions#DocumentActions'] },

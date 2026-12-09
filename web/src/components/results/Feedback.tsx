@@ -46,13 +46,18 @@ export function CitedText({ value }: { value: RenderedText }) {
 }
 
 /** Shown while the report is queued or generating; checks back and refreshes when ready. */
-export function FeedbackPending() {
+export function FeedbackPending({ staff = false }: { staff?: boolean }) {
   return (
     <section aria-labelledby="feedback-status-heading" className="feedback-status">
       <h2 id="feedback-status-heading" className="eyebrow">
         Your written feedback
       </h2>
-      <FeedbackPoller />
+      {/* The poller checks the signed-in participant's own report, so staff reload instead. */}
+      {staff ? (
+        <p>The written feedback is still being prepared. Reload this page in a minute to see it.</p>
+      ) : (
+        <FeedbackPoller />
+      )}
       <noscript>
         <p>
           <a href="/results">Reload this page</a> in a minute to see it.
@@ -62,7 +67,7 @@ export function FeedbackPending() {
   )
 }
 
-export function FeedbackFailed({ canRetry }: { canRetry: boolean }) {
+export function FeedbackFailed({ canRetry, staff = false }: { canRetry: boolean; staff?: boolean }) {
   return (
     <section aria-labelledby="feedback-status-heading" className="feedback-status feedback-status--failed">
       <h2 id="feedback-status-heading" className="eyebrow">
@@ -72,7 +77,9 @@ export function FeedbackFailed({ canRetry }: { canRetry: boolean }) {
         We couldn’t prepare your written feedback just now. Your results above are complete, and
         nothing you entered has been lost.
       </p>
-      {canRetry ? (
+      {staff ? (
+        <p>An admin can regenerate the report from this response in the admin panel.</p>
+      ) : canRetry ? (
         <form action={retryFeedbackAction}>
           <button type="submit" className="button button--secondary">
             Try again

@@ -10,10 +10,9 @@ export const SurveySections: CollectionConfig = {
   slug: 'survey-sections',
   labels: { singular: 'Section', plural: 'Sections' },
   admin: {
-    group: 'Survey',
     useAsTitle: 'title',
     defaultColumns: ['numeral', 'title', 'key', 'scored', 'surveyVersion', 'order'],
-    description: 'One page of the survey each. Filter by version to see one survey at a time.',
+    components: { beforeListTable: ['/components/admin/survey/SurveyEditorLink#SurveyEditorLink'] },
   },
   defaultSort: 'order',
   access: {

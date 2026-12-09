@@ -38,9 +38,6 @@ export const ResultsContent: GlobalConfig = {
   slug: 'results-content',
   label: 'Results page',
   admin: {
-    group: 'Survey',
-    description:
-      'Shown on every participant’s results page. Changes appear immediately, including for participants who have already submitted.',
   },
   access: { read: isAdminOrResearcher, update: isAdmin },
   versions: { max: 25 },

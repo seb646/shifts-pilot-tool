@@ -34,19 +34,23 @@ export function LibraryImportView({ initPageResult, params, searchParams }: Admi
         <div className="shifts-page-head">
           <div>
             <h1>Import library spreadsheet</h1>
-            {allowed && (
-              <p>
-                Choose the spreadsheet(s) and, optionally, a .zip of the PDFs. Rows are matched to
-                PDFs by the File Name column, then by author and year (“Bauer and Scheim 2019”),
-                then by title for saved web pages. Rows marked Removed, DUPLICATE or Tool
-                background are skipped; “Not open access?” rows are held as excluded. Importing
-                again updates documents instead of duplicating them. Preview first to see what
-                will happen.
-              </p>
-            )}
           </div>
         </div>
-        {allowed ? <LibraryImportForm /> : <p>Only admins can import documents.</p>}
+        {allowed ? (
+          <>
+            {/* How matching works: a note for the form, not part of the page header. */}
+            <p className="shifts-form-intro">
+              Choose the spreadsheet(s) and, optionally, a .zip of the PDFs. Rows are matched to PDFs
+              by the File Name column, then by author and year (“Bauer and Scheim 2019”), then by
+              title for saved web pages. Rows marked Removed, DUPLICATE or Tool background are
+              skipped; “Not open access?” rows are held as excluded. Importing again updates documents
+              instead of duplicating them. Preview first to see what will happen.
+            </p>
+            <LibraryImportForm />
+          </>
+        ) : (
+          <p>Only admins can import documents.</p>
+        )}
       </Gutter>
     </DefaultTemplate>
   )

@@ -14,12 +14,10 @@ export const SurveyQuestions: CollectionConfig = {
   slug: 'survey-questions',
   labels: { singular: 'Question', plural: 'Questions' },
   admin: {
-    group: 'Survey',
     useAsTitle: 'key',
     defaultColumns: ['key', 'label', 'type', 'section', 'archived', 'order'],
     listSearchableFields: ['key', 'label', 'prompt'],
-    description:
-      'Questions with answers can be archived but not deleted. Edit questions on a draft version, then publish it.',
+    components: { beforeListTable: ['/components/admin/survey/SurveyEditorLink#SurveyEditorLink'] },
   },
   defaultSort: 'order',
   access: {

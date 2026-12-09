@@ -1007,7 +1007,10 @@ body:has(.welcome-hero) .site-footer {
   color: #fff;
   font-weight: 700;
   font-size: 0.9375rem;
-  padding: 0.5rem 0.875rem;
+  /* Kept shorter than the logos (2.25rem), so the logos set the header's height on every page,
+     including /login, where this link is hidden. */
+  line-height: 1.25;
+  padding: 0.4375rem 0.875rem;
   border: 1px solid rgb(255 255 255 / 0.35);
   border-radius: var(--radius);
   text-decoration: none;
@@ -1720,6 +1723,164 @@ main.page:has(.survey-band) {
   }
 }
 
+/* Research team view of a participant's results: a quiet line above the date. */
+.results-hero__staff {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  color: var(--on-dark-muted);
+}
+
+.results-hero__staff a {
+  color: #fff;
+  font-weight: 700;
+}
+
+@media print {
+  .results-hero__staff {
+    display: none;
+  }
+}
+
+/* --- Your answers (read-only copy of a submitted response) ------------------------------ */
+.answers-page__back {
+  margin: 0 0 1.5rem;
+  font-weight: 700;
+}
+
+.answers-page__back--end {
+  margin: 2rem 0 0;
+}
+
+.answers-page__meta {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.answers-page__staff-note {
+  margin: 0 0 1rem;
+}
+
+.answers-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.answers-page__toc ol {
+  margin: 0 0 2rem;
+  padding-left: 1.25rem;
+  columns: 2 16rem;
+}
+
+.answer-sheet {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 1.5rem 1.75rem 0.5rem;
+  margin-bottom: 1rem;
+  scroll-margin-top: 1rem;
+}
+
+.answer-sheet h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.answer-sheet__group h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.answer-sheet__questions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.answer-sheet__question {
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.answer-sheet__group:first-of-type .answer-sheet__question:first-child {
+  border-top: 0;
+}
+
+.answer-sheet__prompt {
+  margin: 0 0 0.375rem;
+}
+
+.answer-sheet__number {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.answer-sheet__answer,
+.answer-sheet__rows dd {
+  font-weight: 700;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--line);
+}
+
+.answer-sheet__answer ul,
+.answer-sheet__rows dd ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.answer-sheet__none {
+  font-weight: 400;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.answer-sheet__rows {
+  margin: 0.5rem 0 0;
+  font-size: 0.975rem;
+}
+
+.answer-sheet__rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0.375rem 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px dashed var(--line);
+}
+
+.answer-sheet__rows dd {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .answer-sheet {
+    padding-inline: 1.25rem;
+  }
+
+  .answer-sheet__rows > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .answers-page__back,
+  .answers-page__actions,
+  .answers-page__staff-note,
+  .answers-page__toc {
+    display: none;
+  }
+
+  .answer-sheet {
+    break-inside: auto;
+    border: 0;
+    padding: 0;
+  }
+
+  .answer-sheet__question {
+    break-inside: avoid;
+  }
+}
+
 /* --- AI feedback (Phase 5) -------------------------------------------------------------- */
 
 .feedback-status {
@@ -2039,36 +2200,30 @@ button.button--on-dark:hover {
   color: var(--muted);
 }
 
+/* Every band cell has the same track and label line, so the bars in a row share one line.
+   The fill shows how far the participant's score reaches; only their band is named. */
 .profile__bar {
   display: block;
   height: 12px;
-}
-
-.profile__bar--before {
-  background: var(--ink);
-  opacity: 0.85;
-}
-
-.profile__bar--after {
   border-radius: 2px;
   background: var(--chip-selected);
+  overflow: hidden;
 }
 
-.profile__current {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.profile__bar--current {
-  flex: 1;
-  border-radius: 0 6px 6px 0;
+.profile__fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
   background: var(--accent);
 }
 
 .profile__label {
+  display: block;
+  min-height: 1.4em;
+  margin-top: 0.375rem;
   font-size: 0.875rem;
   font-weight: 700;
+  line-height: 1.4;
   color: #8f0051;
   white-space: nowrap;
 }
@@ -2201,14 +2356,29 @@ button.button--on-dark:hover {
   margin-top: 3rem;
 }
 
+/* "On this page" (ResultsToc): a sticky card beside the content on wide screens, a sticky bar
+   that names the current section on narrow ones. The section being read has aria-current. */
 .toc {
   position: sticky;
-  top: 1rem;
-  flex: 1 1 13.75rem;
-  max-width: 16.25rem;
+  top: 1.5rem;
+  flex: 0 0 15.5rem;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  padding: 1.25rem 0.75rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 
-.toc ol {
+.toc__title {
+  margin: 0 0 0.5rem calc(0.75rem + 3px);
+}
+
+.toc__toggle {
+  display: none;
+}
+
+.toc__list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -2216,19 +2386,144 @@ button.button--on-dark:hover {
   flex-direction: column;
   gap: 2px;
   font-size: 0.9375rem;
+  line-height: 1.35;
 }
 
-.toc a {
-  display: block;
-  padding: 0.625rem 0.75rem;
-  border-left: 4px solid transparent;
+.toc__list a {
+  display: grid;
+  grid-template-columns: 1.375rem 1fr;
+  align-items: baseline;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid transparent;
+  border-radius: 0 var(--radius) var(--radius) 0;
   color: var(--muted);
   text-decoration: none;
 }
 
-.toc a:hover {
+/* Unnumbered entries (goals, references…) start at the edge rather than in the name column. */
+.toc__list a > span:only-child {
+  grid-column: 1 / -1;
+}
+
+.toc__number {
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.toc__list a:hover {
+  background: var(--page);
   color: var(--ink);
-  text-decoration: underline;
+}
+
+.toc__list a[aria-current='location'] {
+  border-left-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Links in the contents land with their heading in view, not under the top edge. */
+.results-main [id] {
+  scroll-margin-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.results-page) {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (max-width: 55.99rem) {
+  .results-body {
+    display: block;
+  }
+
+  .results-main {
+    margin-top: 1.5rem;
+  }
+
+  .toc {
+    top: 0.5rem;
+    z-index: 5;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    box-shadow: 0 6px 20px rgb(26 26 46 / 0.08);
+  }
+
+  .toc__title {
+    display: none;
+  }
+
+  .toc__toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.875rem 1.125rem;
+    border: 0;
+    border-radius: var(--radius-card);
+    background: none;
+    font: inherit;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .toc__toggle-label {
+    flex: none;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .toc__toggle-current {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .toc__chevron {
+    flex: none;
+    color: var(--accent);
+    transition: transform 0.15s ease;
+  }
+
+  .toc--open .toc__chevron {
+    transform: rotate(180deg);
+  }
+
+  /* The list drops down over the content, so opening it doesn't move the page. */
+  .toc__list {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    right: 0;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: 0 12px 32px rgb(26 26 46 / 0.14);
+  }
+
+  .toc--open .toc__list {
+    display: flex;
+  }
+
+  /* Clear the sticky bar when a link lands. */
+  .results-main [id] {
+    scroll-margin-top: 5rem;
+  }
 }
 
 .results-main {
@@ -2740,25 +3035,10 @@ button.button--on-dark:hover {
     grid-column: 1 / -1;
   }
 
-  .profile__current {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.375rem;
-  }
-
-  .profile__bar--current {
-    flex: none;
-    align-self: stretch;
-  }
-
   /* The fifth step's label lines up with the right edge instead of running off the card. */
-  .profile__cell:last-child .profile__current {
-    align-items: flex-end;
-  }
-
-  .toc {
-    position: static;
-    max-width: none;
+  .profile__cell:last-child .profile__label {
+    display: flex;
+    justify-content: flex-end;
   }
 
   .results-body {
@@ -2864,6 +3144,7 @@ button.button--on-dark:hover {
   }
 
   .profile__bar,
+  .profile__fill,
   .band-meter > span,
   .pill {
     print-color-adjust: exact;

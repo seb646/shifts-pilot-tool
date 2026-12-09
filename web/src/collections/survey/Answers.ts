@@ -10,10 +10,8 @@ export const Answers: CollectionConfig = {
   slug: 'answers',
   labels: { singular: 'Answer', plural: 'Answers' },
   admin: {
-    group: 'Data tables',
     useAsTitle: 'answerKey',
     defaultColumns: ['response', 'answerKey', 'value', 'updatedAt'],
-    description: 'Read-only. Matrix rows are stored individually, e.g. II.3.b.',
   },
   access: {
     read: staffOrOwnAnswers,

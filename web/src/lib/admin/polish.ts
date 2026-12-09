@@ -102,13 +102,21 @@ function polishFields(fields: Field[] | undefined, listLevel: boolean, titleFiel
   }
 }
 
+// The sidebar is our own (components/admin/NavLinks.tsx), so Payload's generated collection and
+// global lists are turned off. Pages stay reachable by URL and from the sidebar's links.
 export function polishCollections(collections: CollectionConfig[]) {
-  for (const c of collections) polishFields(c.fields, true, c.admin?.useAsTitle)
+  for (const c of collections) {
+    polishFields(c.fields, true, c.admin?.useAsTitle)
+    c.admin = { ...c.admin, group: false }
+  }
   return collections
 }
 
 export function polishGlobals(globals: GlobalConfig[]) {
-  for (const g of globals) polishFields(g.fields, false)
+  for (const g of globals) {
+    polishFields(g.fields, false)
+    g.admin = { ...g.admin, group: false }
+  }
   return globals
 }
 

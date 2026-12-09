@@ -51,7 +51,6 @@ export async function DataTablesView({ initPageResult, params, searchParams }: A
         <div className="shifts-page-head">
           <div>
             <h1>Data tables</h1>
-            <p>The rows behind responses and the library. Read-only except for media.</p>
           </div>
         </div>
         <ul className="shifts-data__list">

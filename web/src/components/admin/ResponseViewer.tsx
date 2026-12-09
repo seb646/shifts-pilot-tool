@@ -105,6 +105,14 @@ export async function ResponseViewer({ doc, initPageResult }: DocumentViewServer
           </p>
         </div>
         <div className="shifts-page-head__actions">
+          <a className="shifts-btn" href={`/staff/responses/${response.id}/answers`}>
+            View answers on site
+          </a>
+          {submitted && (
+            <a className="shifts-btn" href={`/staff/responses/${response.id}/results`}>
+              View results on site
+            </a>
+          )}
           {submitted && (
             <a className="shifts-btn" href={exportHref} download>
               Export this response

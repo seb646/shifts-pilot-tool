@@ -37,11 +37,8 @@ export const Responses: CollectionConfig = {
   slug: 'responses',
   labels: { singular: 'Response', plural: 'Responses' },
   admin: {
-    group: 'Pilot',
     useAsTitle: 'participantId',
     defaultColumns: ['participantId', 'cohort', 'institution', 'status', 'submittedAt', 'surveyVersion'],
-    description:
-      'Open a response to see its answers, scores and report. Exports use participant IDs, never usernames, and each one is recorded in the audit log.',
     components: {
       beforeListTable: ['/components/admin/ResponseExports#ResponseExports'],
       views: {

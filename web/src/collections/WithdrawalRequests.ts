@@ -14,11 +14,10 @@ export const WithdrawalRequests: CollectionConfig = {
   slug: 'withdrawal-requests',
   labels: { singular: 'Withdrawal request', plural: 'Withdrawals' },
   admin: {
-    group: 'Pilot',
     useAsTitle: 'participantId',
     defaultColumns: ['participantId', 'status', 'requestedAt', 'outcome', 'completedAt'],
-    description:
-      'Data-removal requests filed by participants. Open a request to see what will be removed, then complete it. Each completed withdrawal is recorded in the audit log.',
+    // The list is a two-pane queue (AD7): requests on the left, the chosen one on the right.
+    components: { views: { list: { Component: '/components/admin/WithdrawalQueue#WithdrawalQueue' } } },
   },
   defaultSort: '-requestedAt',
   access: {

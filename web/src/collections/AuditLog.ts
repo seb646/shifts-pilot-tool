@@ -7,10 +7,8 @@ export const AuditLog: CollectionConfig = {
   slug: 'audit-log',
   labels: { singular: 'Audit log entry', plural: 'Audit log' },
   admin: {
-    group: 'System',
     useAsTitle: 'action',
     defaultColumns: ['at', 'actorLabel', 'action', 'targetCollection', 'targetId'],
-    description: 'Written automatically. Entries cannot be edited or deleted.',
   },
   defaultSort: '-at',
   access: {

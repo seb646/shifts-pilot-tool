@@ -55,10 +55,9 @@ export default buildConfig({
       providers: ['/components/admin/AdminFonts#AdminFonts'],
       beforeNavLinks: [
         '/components/admin/Brand#NavBrand',
-        '/components/admin/NavDashboardLink#NavDashboardLink',
+        // Sidebar B from the design canvas: Dashboard, then the Pilot and Content groups.
+        '/components/admin/NavMenu#NavMenu',
       ],
-      // Ends the System group; the record collections it lists have their sidebar group hidden.
-      afterNavLinks: ['/components/admin/NavDataTablesLink#NavDataTablesLink'],
       // "Signed in as … / Log out" at the bottom of the sidebar, in place of Payload's icon.
       logout: { Button: '/components/admin/NavFooter#NavFooter' },
       afterLogin: ['/components/admin/Brand#LoginNote'],
@@ -73,10 +72,33 @@ export default buildConfig({
           path: '/accounts/bulk',
           meta: { title: 'Create accounts in bulk' },
         },
+        settings: {
+          Component: '/components/admin/SettingsView#SettingsView',
+          path: '/settings',
+          exact: true,
+          meta: { title: 'Settings' },
+        },
         dataTables: {
           Component: '/components/admin/DataTablesView#DataTablesView',
           path: '/data',
           meta: { title: 'Data tables' },
+        },
+        surveyEditor: {
+          Component: '/components/admin/survey/SurveyEditorView#SurveyEditorView',
+          path: '/survey',
+          exact: true,
+          meta: { title: 'Survey editor' },
+        },
+        surveyEditorVersion: {
+          Component: '/components/admin/survey/SurveyEditorView#SurveyEditorView',
+          path: '/survey/:id',
+          exact: true,
+          meta: { title: 'Survey editor' },
+        },
+        signupCodePresent: {
+          Component: '/components/admin/SignupCodePresent#SignupCodePresent',
+          path: '/signup-codes/:id/present',
+          meta: { title: 'Signup code on screen' },
         },
         libraryImport: {
           Component: '/components/admin/LibraryImportView#LibraryImportView',

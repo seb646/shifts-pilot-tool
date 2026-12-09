@@ -68,6 +68,31 @@ test.describe('response viewer and exports', () => {
     await expect(staff.getByRole('button', { name: 'Reset response' })).toHaveCount(0)
     await expect(staff.getByText(username)).toHaveCount(0)
 
+    // The same read-only answers page the participant sees, on the site, by participant ID.
+    await staff.getByRole('link', { name: 'View answers on site' }).click()
+    await expect(staff).toHaveURL(new RegExp(`/staff/responses/${response.id}/answers$`))
+    await expect(staff.getByRole('heading', { name: `Answers from ${response.participantId}` })).toBeVisible()
+    await expect(staff.getByText('I do this sometimes').first()).toBeVisible()
+    await expect(staff.locator('main').getByRole('radio')).toHaveCount(0)
+    await expect(staff.getByText(username)).toHaveCount(0)
+    await expectNoSeriousAxeViolations(staff)
+    await staff.getByRole('link', { name: /in the admin panel/ }).first().click()
+    await expect(staff).toHaveURL(new RegExp(`/admin/collections/responses/${response.id}$`))
+
+    // And the participant's results page, without their own actions (withdraw, retry).
+    await staff.getByRole('link', { name: 'View results on site' }).click()
+    await expect(staff).toHaveURL(new RegExp(`/staff/responses/${response.id}/results$`))
+    await expect(staff.getByRole('heading', { name: `Results for ${response.participantId}` })).toBeVisible()
+    await expect(staff.getByRole('table', { name: 'Your progress in each research area' })).toBeVisible()
+    await expect(staff.getByRole('link', { name: 'Withdraw from the study' })).toHaveCount(0)
+    await expect(staff.getByText(username)).toHaveCount(0)
+    // Like the participant's page, no percentages reach the browser.
+    expect(await (await staff.request.get(`/staff/responses/${response.id}/results`)).text()).not.toMatch(/percent|60%/i)
+    await expectNoSeriousAxeViolations(staff)
+    await staff.getByRole('link', { name: 'View the answers' }).click()
+    await expect(staff).toHaveURL(new RegExp(`/staff/responses/${response.id}/answers$`))
+    await staff.goto(`/admin/collections/responses/${response.id}`)
+
     const download = staff.waitForEvent('download')
     await staff.getByRole('link', { name: 'Export this response' }).click()
     const file = await download
@@ -81,6 +106,20 @@ test.describe('response viewer and exports', () => {
     await staff.getByRole('button', { name: 'Export long CSV' }).click()
     expect((await longDownload).suggestedFilename()).toMatch(/-long-/)
     await ctx.close()
+  })
+
+  test('only staff can open the site view of a response', async ({ page }) => {
+    const username = await submitSurvey(page)
+    const { response } = await userAndResponse(username)
+    // The participant (even the owner) is sent back to their own pages.
+    for (const view of ['answers', 'results']) {
+      await page.goto(`/staff/responses/${response.id}/${view}`)
+      await expect(page).toHaveURL(/\/results$/)
+    }
+    // Signed out: sign in at the admin panel.
+    await page.getByRole('button', { name: 'Sign out' }).click()
+    await page.goto(`/staff/responses/${response.id}/answers`)
+    await expect(page).toHaveURL(/\/admin\/login/)
   })
 
   test('participants can’t export', async () => {

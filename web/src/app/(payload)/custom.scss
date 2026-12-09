@@ -141,11 +141,6 @@ $nav-rule: rgba(255, 255, 255, 0.08);
     width: 100%;
   }
 
-  // The raw record collections: listed on /admin/data ("Data tables") instead.
-  [id='nav-group-Data tables'] {
-    display: none;
-  }
-
   .nav-group__toggle {
     width: 100%;
     padding: 4px $nav-x 8px;
@@ -205,21 +200,6 @@ $nav-rule: rgba(255, 255, 255, 0.08);
       outline: 3px solid #ffbf47;
       outline-offset: -3px;
     }
-
-    // Counts set by NavEnhancer (open withdrawals, failed documents).
-    &[data-count]::after {
-      content: attr(data-count);
-      margin-left: auto;
-      min-width: 22px;
-      padding: 1px 7px;
-      box-sizing: border-box;
-      border-radius: 3px;
-      background: #ffbf47;
-      color: $ink;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-    }
   }
 
   // The current page: Payload renders it as a <div class="nav__link">; ours get a class.
@@ -240,16 +220,6 @@ $nav-rule: rgba(255, 255, 255, 0.08);
 
   .nav__link-indicator {
     display: none;
-  }
-
-  // Dashboard sits on its own between the logo and the first group.
-  .shifts-nav-home {
-    margin: 14px 0 12px;
-  }
-
-  // Data tables closes the System group (afterNavLinks), right after Payload's last link.
-  .shifts-nav-data {
-    margin: -12px 0 12px;
   }
 
   // Payload's controls row holds our footer (NavFooter) instead of a logout icon.
@@ -274,6 +244,16 @@ $nav-rule: rgba(255, 255, 255, 0.08);
     &:hover,
     &:focus-visible {
       color: #ffffff;
+    }
+
+    .hamburger__close-icon {
+      display: flex;
+      margin: 0;
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
     }
 
     svg .stroke {
@@ -365,23 +345,71 @@ $nav-rule: rgba(255, 255, 255, 0.08);
   }
 }
 
-// The collapse button: in the sidebar's top-right corner while it is open, level with the
-// SHIFTS mark. Payload puts it top-left, over the mark, once the top bar is hidden.
-// The button is rendered outside the template, hence :has().
+// On desktop the sidebar is always open (NavEnhancer), so there is no collapse button. Below
+// 1025px it's Payload's menu, opened and closed from the top bar.
+// The button is rendered outside the template, hence the wrapper selector.
 @media (min-width: 1025px) {
-  body:has(.template-default--nav-open) .template-default__nav-toggler-wrapper {
-    width: var(--nav-width);
-    justify-content: flex-end;
-    padding-inline-end: 16px;
-    box-sizing: border-box;
+  .template-default__nav-toggler-wrapper,
+  .nav .nav-toggler {
+    display: none;
+  }
+}
 
-    .template-default__nav-toggler-container {
-      height: 90px;
+// Smaller screens: the open menu's close button sits top-right, level with the logo, instead
+// of over its corner.
+@media (max-width: 1024px) {
+  .nav .nav__header {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .nav .nav__header-content {
+    display: flex;
+    justify-content: flex-end;
+    padding: 25px 16px 0;
+  }
+
+  .nav .nav__mobile-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    pointer-events: auto;
+
+    .hamburger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 6px;
+      background-color: transparent;
+      color: $on-ink;
+      box-shadow: inset 0 0 0 1px $ink-line;
+
+      &:hover {
+        background-color: $ink-2;
+        color: #ffffff;
+      }
+    }
+
+    svg .stroke {
+      stroke: currentColor;
     }
   }
 }
 
-// The collapse button sits over the open sidebar, so it takes the sidebar's colours then.
+// On smaller screens the menu's close button sits over the open sidebar, so it takes the
+// sidebar's colours then.
 .nav-toggler--is-open .hamburger {
   background-color: transparent;
   color: $on-ink;
@@ -1417,103 +1445,6 @@ $nav-rule: rgba(255, 255, 255, 0.08);
   }
 }
 
-// Needs attention: a quiet card when there's nothing, amber when there is.
-.shifts-attention {
-  padding: 20px 24px;
-
-  h2 {
-    margin: 0 0 4px;
-  }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 0;
-    border-top: 1px solid rgba(138, 90, 0, 0.18);
-    font-size: 15px;
-    color: #5c3d00;
-
-    svg {
-      flex: 0 0 auto;
-      color: #8a5a00;
-    }
-
-    span {
-      flex: 1 1 auto;
-      font-weight: 700;
-      color: $ink;
-    }
-
-    &:last-child {
-      padding-bottom: 0;
-    }
-  }
-
-  &--warn {
-    background: #fff6e0;
-    border-color: #f0d9a0;
-
-    h2 {
-      margin-bottom: 8px;
-    }
-  }
-}
-
-.shifts-activity {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 24px;
-    border-top: 1px solid $line;
-    font-size: 15px;
-  }
-
-  &__text {
-    flex: 1 1 auto;
-    color: #2a2a3e;
-
-    strong {
-      color: $ink;
-    }
-  }
-
-  &__when {
-    color: $muted;
-    font-size: 14px;
-    white-space: nowrap;
-  }
-}
-
-.shifts-avatar {
-  display: inline-grid;
-  flex: 0 0 30px;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #ececf2;
-  color: $ink;
-  font-size: 12px;
-  font-weight: 700;
-
-  &--staff {
-    background: #fbeaf3;
-    color: #8f0051;
-  }
-}
-
 .shifts-library {
   display: flex;
   flex-direction: column;
@@ -2450,6 +2381,8 @@ $nav-rule: rgba(255, 255, 255, 0.08);
 .shifts-withdrawal {
   margin-bottom: 24px;
   border-left: 4px solid $accent;
+  // Square corners with a solid left accent, throughout the admin.
+  border-radius: 0;
 
   ul {
     margin: 0 0 12px;
@@ -2471,7 +2404,7 @@ $nav-rule: rgba(255, 255, 255, 0.08);
   background: #ffffff;
   border: 1px solid $line;
   border-left: 4px solid $accent;
-  border-radius: 10px;
+  border-radius: 0;
   box-shadow: 0 8px 28px rgba(26, 26, 46, 0.18);
 
   h2 {
@@ -2544,5 +2477,1115 @@ $nav-rule: rgba(255, 255, 255, 0.08);
     .shifts-table {
       margin-top: 12px;
     }
+  }
+}
+
+// ---- Signup codes: list extras and the projector view -----------------------------------
+
+.collection-list--signup-codes .table {
+  td.cell-actions,
+  td.cell-useCount,
+  td.cell-expiresAt {
+    white-space: nowrap;
+  }
+}
+
+.shifts-code-actions a {
+  font-weight: 700;
+}
+
+// "New signup code" under the list (AD2).
+// It sits after the list's pagination, outside Payload's gutter, so it adds the gutter itself.
+.shifts-new-code {
+  margin: 8px var(--gutter-h) calc(var(--base) * 2);
+
+  h2 {
+    margin: 0 0 16px;
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: $ink;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    input {
+      box-sizing: border-box;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid #b9b9c8;
+      border-radius: 6px;
+      background: #ffffff;
+      color: $ink;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 400;
+
+      &:focus {
+        border-color: $ink;
+        outline: 3px solid #ffbf47;
+        outline-offset: 1px;
+      }
+    }
+  }
+
+  &__hint {
+    color: $muted;
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+
+    input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: $ink;
+    }
+  }
+}
+
+// /admin/signup-codes/:id/present (AD8): navy, the code huge in a white card. Sizes follow the
+// 1920×1080 mockup and scale down with the window.
+.shifts-present {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: clamp(24px, 3.75vw, 72px) clamp(24px, 5vw, 96px);
+  overflow: auto;
+  background: $ink;
+  color: #ffffff;
+  font-family: $text;
+
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  // Same proportions as the participant site's header logo, scaled up for a projector.
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 1.6vw, 30px);
+  }
+
+  &__shifts {
+    display: block;
+    width: auto;
+    height: clamp(36px, 2.6vw, 50px);
+  }
+
+  &__tide {
+    display: block;
+    width: auto;
+    height: clamp(34px, 2.45vw, 47px);
+  }
+
+  &__rule {
+    width: 1px;
+    height: clamp(36px, 2.6vw, 50px);
+    background: #4e4e63;
+  }
+
+  &__controls {
+    display: flex;
+    gap: 12px;
+
+    a,
+    button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid #4e4e63;
+      border-radius: 8px;
+      background: transparent;
+      color: $on-ink;
+      font: inherit;
+      font-size: 18px;
+      text-decoration: none;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        border-color: #ffffff;
+        color: #ffffff;
+      }
+    }
+  }
+
+  &__warning {
+    align-self: center;
+    margin: 24px 0 0;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background: #fff4bf;
+    color: #5a4500;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  &__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 1.5vw, 28px);
+    padding: 32px 0;
+    text-align: center;
+
+    h1 {
+      margin: 0;
+      color: #ffffff;
+      font-family: $heading;
+      font-size: clamp(32px, 2.9vw, 56px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  &__kicker {
+    margin: 0;
+    color: $on-ink;
+    font-size: clamp(16px, 1.35vw, 26px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  &__code {
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: clamp(24px, 2.5vw, 48px) clamp(32px, 5vw, 96px);
+    border-radius: 24px;
+    background: #ffffff;
+    color: $ink;
+
+    span {
+      display: block;
+      font-family: $heading;
+      font-size: clamp(48px, 7vw, 136px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__label {
+    margin: 0;
+    color: $on-ink;
+    font-size: clamp(18px, 1.25vw, 24px);
+  }
+
+  &__steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px clamp(32px, 3.75vw, 72px);
+    margin: 0;
+    padding: 32px 0 0;
+    border-top: 1px solid $ink-line;
+    list-style: none;
+    font-size: clamp(18px, 1.45vw, 28px);
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+  }
+
+  &__num {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(40px, 2.9vw, 56px);
+    height: clamp(40px, 2.9vw, 56px);
+    border-radius: 50%;
+    background: $accent;
+    color: #ffffff;
+    font-family: $heading;
+    font-size: clamp(18px, 1.35vw, 26px);
+    font-weight: 800;
+  }
+}
+
+// ---- Survey editor (/admin/survey/:id, AD5) ---------------------------------------------
+
+.survey-editor-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: #ffffff;
+
+  p {
+    margin: 0;
+    color: $muted;
+    font-size: 15px;
+  }
+}
+
+.survey-editor {
+  padding-bottom: calc(var(--base) * 2);
+
+  .shifts-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  &__switch {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: $muted;
+    font-size: 13px;
+    font-weight: 700;
+
+    select {
+      min-height: 44px;
+      padding: 0 10px;
+      border: 1px solid #b9b9c8;
+      border-radius: 6px;
+      background: #ffffff;
+      color: $ink;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 400;
+    }
+  }
+
+  &__banner {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border: 1px solid #f0d98a;
+    border-radius: 10px;
+    background: #fff8e1;
+    color: #3d3000;
+    font-size: 15px;
+
+    &--locked {
+      border-color: $line;
+      background: #ececf2;
+      color: $ink;
+    }
+  }
+
+  &__layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+
+    @media (max-width: 1024px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Structure tree
+  &__tree {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    padding: 16px 10px;
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  &__tree-head {
+    margin: 0 10px 10px !important;
+    color: $muted;
+    font-family: $text !important;
+    font-size: 12px !important;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  &__section {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: $ink;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: $page;
+    }
+  }
+
+  &__caret {
+    width: 12px;
+    color: $muted;
+  }
+
+  &__count {
+    margin-left: auto;
+    color: $muted;
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  &__questions {
+    margin: 2px 0 8px 18px !important;
+    border-left: 1px solid $line;
+  }
+
+  &__question,
+  &__add,
+  &__section-link {
+    display: flex;
+    gap: 8px;
+    padding: 7px 10px;
+    border-left: 3px solid transparent;
+    color: $ink;
+    font-size: 14px;
+    line-height: 1.35;
+    text-decoration: none;
+
+    &:hover {
+      background: $page;
+      color: $ink;
+    }
+
+    &.is-current {
+      border-left-color: $accent;
+      background: #fbeaf3;
+      font-weight: 700;
+    }
+
+    &.is-archived {
+      color: $muted;
+    }
+  }
+
+  &__add,
+  &__section-link {
+    color: $accent;
+    font-weight: 700;
+  }
+
+  &__section-link {
+    color: $muted;
+    font-weight: 400;
+  }
+
+  &__key {
+    flex: none;
+    min-width: 3.4em;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__tag {
+    flex: none;
+    align-self: center;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #ececf2;
+    color: $muted;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  // Question form
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  &__form-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+
+    h2 {
+      margin: 0 !important;
+      font-size: 20px !important;
+    }
+
+    a {
+      font-size: 14px;
+      font-weight: 700;
+    }
+  }
+
+  &__errors {
+    padding: 12px 16px;
+    border: 1px solid #a3123a;
+    border-radius: 8px;
+    background: #fdecef;
+    color: #7a0d2b;
+    font-size: 15px;
+
+    ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+  }
+
+  &__fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 120px repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: $ink;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #b9b9c8;
+    border-radius: 6px;
+    background: #ffffff;
+    color: $ink;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 400;
+
+    &:focus {
+      border-color: $ink;
+      outline: 3px solid #ffbf47;
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      background: $page;
+      color: $ink;
+    }
+  }
+
+  textarea {
+    padding: 10px 12px;
+    line-height: 1.45;
+    resize: vertical;
+    field-sizing: content;
+  }
+
+  &__json {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace !important;
+    font-size: 14px !important;
+  }
+
+  &__hint {
+    color: $muted;
+    font-size: 14px;
+    font-weight: 400;
+
+    &--error {
+      color: #a3123a;
+      font-weight: 700;
+    }
+  }
+
+  &__summary {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: $page;
+    font-size: 15px;
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 16px 0 0;
+    border: 0;
+    border-top: 1px solid $line;
+    min-width: 0;
+
+    legend {
+      float: left;
+      width: 100%;
+      padding: 0;
+      margin-bottom: 4px;
+      color: $ink;
+      font-family: $heading;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    > p {
+      margin: 0;
+    }
+  }
+
+  &__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: auto 64px minmax(0, 1fr) auto auto;
+    align-items: start;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid $line;
+    border-radius: 8px;
+    background: #fafafc;
+
+    &--option {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+    }
+
+    &.is-archived textarea {
+      color: $muted;
+      text-decoration: line-through;
+    }
+  }
+
+  &__row-prefix {
+    align-self: center;
+    color: $muted;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+
+  &__row-key {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace !important;
+  }
+
+  &__row-note {
+    grid-column: 2 / -1;
+    margin: 0;
+    color: $muted;
+    font-size: 13px;
+  }
+
+  &__row-buttons {
+    display: flex;
+    gap: 4px;
+
+    button {
+      min-width: 36px;
+      min-height: 44px;
+      padding: 0 8px;
+      border: 1px solid #b9b9c8;
+      border-radius: 6px;
+      background: #ffffff;
+      color: $ink;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        border-color: $ink;
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+    }
+  }
+
+  &__check {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 700;
+
+    input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: $ink;
+    }
+  }
+
+  &__radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+
+  &__link {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $accent;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  &__foot {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 -24px -24px;
+    padding: 14px 24px;
+    border-top: 1px solid $line;
+    border-radius: 0 0 10px 10px;
+    background: #ffffff;
+  }
+
+  &__foot-actions {
+    display: flex;
+    gap: 10px;
+  }
+}
+
+// ---- Withdrawal queue (the Withdrawals list, AD7) -----------------------------------------
+
+.shifts-wd-queue {
+  // Payload's list-view wrapper centres its child; the queue fills the page like other lists.
+  box-sizing: border-box;
+  width: 100%;
+  align-self: stretch;
+  padding-bottom: calc(var(--base) * 2);
+
+  .shifts-page-head {
+    margin: 24px 0 20px;
+  }
+
+  &__layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  &__list {
+    flex: 1 1 260px;
+    max-width: 320px;
+    padding: 10px;
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  &__item {
+    display: block;
+    padding: 12px 14px;
+    border-left: 3px solid transparent;
+    color: $ink;
+    text-decoration: none;
+
+    span {
+      display: block;
+      color: $muted;
+      font-size: 14px;
+    }
+
+    &:hover {
+      background: $page;
+      color: $ink;
+    }
+
+    &.is-current {
+      border-left-color: $accent;
+      background: #ececf2;
+    }
+
+    &.is-done strong {
+      color: $muted;
+    }
+  }
+
+  &__detail {
+    flex: 999 1 520px;
+    min-width: 0;
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+
+    h2 {
+      margin: 0 !important;
+      font-size: 20px !important;
+    }
+  }
+
+  &__meta {
+    margin: 0 0 18px;
+    color: #3b3b4f;
+    font-size: 15px;
+  }
+
+  &__record {
+    margin: 16px 0 0;
+    font-size: 14px;
+
+    a {
+      font-weight: 700;
+    }
+  }
+
+  @media (max-width: 900px) {
+    &__list {
+      max-width: none;
+    }
+  }
+}
+
+// The withdrawal summary inside the queue's card: no card or accent border of its own.
+.shifts-withdrawal--embedded {
+  margin: 0;
+  border-left: 0;
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+
+  ul {
+    line-height: 1.8;
+  }
+}
+
+.shifts-wd-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 18px;
+
+  label {
+    color: $ink;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  textarea {
+    box-sizing: border-box;
+    min-height: 64px;
+    padding: 10px 12px;
+    border: 1px solid #b9b9c8;
+    border-radius: 6px;
+    background: #ffffff;
+    color: $ink;
+    font: inherit;
+    font-size: 15px;
+    resize: vertical;
+
+    &:focus {
+      border-color: $ink;
+      outline: 3px solid #ffbf47;
+      outline-offset: 1px;
+    }
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+// ---- Native dropdowns on our own pages ----------------------------------------------------
+// Payload's own fields use react-select; plain <select>s (export filters, survey editor, bulk
+// forms) got the browser's chevron squeezed against the border. Same chevron, size and inset
+// as the export panel's, with room for it on the right.
+.template-default select:not([multiple]),
+.template-minimal select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%234e4e63' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px 18px;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+}
+
+// ---- Dashboard: pending withdrawals and the newest responses -----------------------------
+
+// Open withdrawal requests get a magenta band above the figures: participants are waiting.
+.shifts-wd-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 20px 24px;
+  border: 1px solid #f1b8d6;
+  border-left: 6px solid $accent;
+  border-radius: 0;
+  background: #fbeaf3;
+
+  &__body {
+    flex: 1 1 420px;
+  }
+
+  h2 {
+    margin: 0 0 4px !important;
+    color: #8f0051;
+    font-size: 18px !important;
+  }
+
+  p {
+    margin: 0 0 10px;
+    color: #3b3b4f;
+    font-size: 15px;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #ffffff;
+    font-size: 14px;
+    color: $muted;
+
+    a {
+      color: $ink;
+      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      font-weight: 700;
+    }
+  }
+}
+
+.shifts-btn--accent {
+  background: $accent;
+  border-color: $accent;
+  color: #ffffff;
+
+  &:hover,
+  &:focus-visible {
+    background: #8f0051;
+    border-color: #8f0051;
+    color: #ffffff;
+  }
+}
+
+.shifts-dash-responses {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  th,
+  td {
+    padding: 12px 16px;
+    border-top: 1px solid $line;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  thead th {
+    background: #fafafc;
+    color: $muted;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 24px;
+  }
+
+  tbody th a {
+    color: $ink;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      color: $accent;
+      text-decoration: underline;
+    }
+  }
+}
+
+// A form's instructions, just under a page head that no longer has a description.
+.shifts-form-intro {
+  max-width: 62rem;
+  margin: 0 0 16px;
+  color: $muted;
+  font-size: 15px;
+}
+
+// ---- Sidebar links (Sidebar B): icons, two quiet groups, badges, Settings at the bottom -----
+
+.nav {
+  .shifts-nav-main {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    padding: 14px 0 8px;
+  }
+
+  .shifts-nav-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shifts-nav-group__label {
+    margin: 0;
+    padding: 20px 24px 6px;
+    color: #8a8aa0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .shifts-nav-item {
+    gap: 12px;
+    min-height: 40px;
+  }
+
+  .shifts-nav-item__icon {
+    flex: none;
+  }
+
+  .shifts-nav-badge {
+    margin-left: auto;
+    min-width: 22px;
+    padding: 1px 7px;
+    box-sizing: border-box;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+
+    &--accent {
+      background: $accent;
+      color: #ffffff;
+    }
+
+    &--warn {
+      background: #f2c94c;
+      color: #3d3000;
+    }
+  }
+
+  .shifts-nav-bottom {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 8px;
   }
 }
