@@ -45,7 +45,8 @@ jobs:
       - run: pnpm migrate
       - run: pnpm seed && pnpm seed:survey && pnpm seed:results
       - run: pnpm test:int
-      - run: pnpm build
+      # No separate `pnpm build` here: the image build (docker job on pull requests, publish on
+      # main) runs it, and a failed build fails those.
 
   # Browser tests. Run on every push and show red when they fail, but don't block publishing
   # images: several are behind recent survey and admin UI changes (to fix separately).
@@ -84,6 +85,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm migrate
       - run: pnpm seed && pnpm seed:survey && pnpm seed:results
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('web/pnpm-lock.yaml') }}
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
@@ -104,7 +109,9 @@ jobs:
       - run: uv sync --frozen
       - run: uv run pytest -q
 
+  # Pull requests only: checks the images build. On main, publish builds (and pushes) them.
   docker:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -112,21 +119,16 @@ jobs:
       - run: docker build -t shifts-ingest ./ingest
 
   # On main, once the tests pass: publish the app and tools images to GitHub's registry
-  # (ghcr.io/<owner>/shifts-web and shifts-tools, tagged latest and sha-<commit>).
+  # (ghcr.io/<owner>/shifts-web and shifts-tools, tagged latest and sha-<commit>). Both come
+  # from the same Dockerfile, so they're built in one job: the tools image reuses the app
+  # build (the builder stage) instead of running `next build` a second time.
   publish:
-    needs: [web, ingest, docker]
+    needs: [web, ingest]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    strategy:
-      matrix:
-        include:
-          - image: shifts-web
-            target: runner
-          - image: shifts-tools
-            target: tools
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -135,10 +137,17 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - id: meta
+      - id: web-meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
+          images: ghcr.io/${{ github.repository_owner }}/shifts-web
+          tags: |
+            type=raw,value=latest
+            type=sha
+      - id: tools-meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/shifts-tools
           tags: |
             type=raw,value=latest
             type=sha
@@ -146,10 +155,21 @@ jobs:
         with:
           context: .
           file: web/Dockerfile
-          target: ${{ matrix.target }}
+          target: runner
           platforms: linux/amd64
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          tags: ${{ steps.web-meta.outputs.tags }}
+          labels: ${{ steps.web-meta.outputs.labels }}
+          cache-from: type=gha,scope=shifts
+          cache-to: type=gha,mode=max,scope=shifts
+      # Same builder: the deps and build stages come from the step above.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: web/Dockerfile
+          target: tools
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.tools-meta.outputs.tags }}
+          labels: ${{ steps.tools-meta.outputs.labels }}
+          cache-from: type=gha,scope=shifts

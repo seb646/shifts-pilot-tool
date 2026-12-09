@@ -92,7 +92,12 @@ describe('reply validation (inline citations)', () => {
   })
 
   it('flags a named source that is not among the passages', () => {
-    const refs = [{ id: 'P1', label: 'Albright et al. (2026)' }, { id: 'P2', label: 'Williams-Baron & Saperstein (2026)' }]
+    // P3 too: the base reply's longer-term goal cites P1 and P3.
+    const refs = [
+      { id: 'P1', label: 'Albright et al. (2026)' },
+      { id: 'P2', label: 'Williams-Baron & Saperstein (2026)' },
+      { id: 'P3', label: 'Albright et al. (2026)' },
+    ]
     const named = (text: string) => checkArea({ ...goodArea, growthSummary: part(text) }, refs, true).problems
     // The training comes from Albright et al., but the text credits a guide it wasn't given.
     expect(named('The NSERC (n.d.) guide recommends this training for hiring committee members [P1].')).toEqual([
@@ -102,7 +107,7 @@ describe('reply validation (inline citations)', () => {
     expect(named('As Albright et al. (2026) report, hiring committees complete a module [P1].')).toEqual([])
     expect(named('Williams-Baron & Saperstein (2026) describe this [P2].')).toEqual([])
     // An organisation author is matched on any part of its name.
-    const org = [{ id: 'P1', label: 'Social Sciences and Humanities Research Council (2021)' }]
+    const org = ['P1', 'P2', 'P3'].map((id) => ({ id, label: 'Social Sciences and Humanities Research Council (2021)' }))
     const orgPart = { ...goodArea, growthSummary: part('The Research Council (2021) guide sets this out [P1].') }
     expect(checkArea(orgPart, org, true).problems).toEqual([])
   })
