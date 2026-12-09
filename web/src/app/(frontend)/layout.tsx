@@ -7,6 +7,11 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { getCurrentUser } from '@/lib/session'
 import './styles.css'
 
+// Every page here depends on who is signed in and reads the database, so render on each
+// request. Without this, `next build` tries to prerender some pages and fails when there's no
+// database to reach (as in the Docker build).
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'SHIFTS Tool',
   description: 'A self-assessment of inclusive research practices, from the SHIFTS Project.',
