@@ -1,0 +1,8 @@
+# Replace with the site's domain. Caddy gets and renews the HTTPS certificate itself;
+# the domain's A record must point at the server before the first start.
+shifts-staging.example.com {
+	encode zstd gzip
+	reverse_proxy web:3000
+	# Staging: keep search engines out. Remove for a public production site if wanted.
+	header X-Robots-Tag "noindex, nofollow"
+}

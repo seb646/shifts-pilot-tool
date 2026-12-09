@@ -1,0 +1,24 @@
+# Docker build context is the repo root (images use web/ and content/).
+# Keep secrets, host-built dependencies and copyrighted library files out of images.
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/.pnpm-store
+**/.next
+**/.DS_Store
+**/*.tsbuildinfo
+.git
+.github
+.claude-tmp
+docs
+deploy
+ingest/documents
+ingest/.venv
+web/library-files
+web/library-export
+library-export
+web/playwright-report
+web/test-results
+web/blob-report
+web/coverage

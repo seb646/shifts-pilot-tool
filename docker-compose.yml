@@ -6,7 +6,7 @@
 # App:            http://localhost:3000   (admin panel at /admin)
 # Storage console: http://localhost:9001   (RustFS, S3-compatible)
 #
-# Production (Phase 7) adds docker-compose.prod.yml on top of this file.
+# Production and staging use deploy/docker-compose.prod.yml instead (see deploy/README.md).
 
 name: shifts-tool
 
