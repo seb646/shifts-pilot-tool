@@ -16,9 +16,9 @@ describe('signup code status pill', () => {
     expect(signupCodeStatus({ active: true, expiresAt: days(-1) }, now).label).toBe('Expired')
   })
 
-  it('is Used up at its maximum, and Off when switched off', () => {
+  it('is Used up at its maximum, and Inactive when switched off', () => {
     expect(signupCodeStatus({ active: true, maxUses: 5, useCount: 5 }, now).label).toBe('Used up')
     expect(signupCodeStatus({ active: true, maxUses: 5, useCount: 4 }, now).label).toBe('Active')
-    expect(signupCodeStatus({ active: false, expiresAt: days(-1) }, now).label).toBe('Off')
+    expect(signupCodeStatus({ active: false, expiresAt: days(-1) }, now).label).toBe('Inactive')
   })
 })

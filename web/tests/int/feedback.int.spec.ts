@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { execSql } from '@/lib/db'
 import { generateReport } from '@/lib/feedback/generate'
+import { promptVersion } from '@/lib/feedback/prompts'
 import { getReportFor, queueReport, REPORT_QUEUE, reportState } from '@/lib/feedback/store'
 import type { CallRecord, ReportContent } from '@/lib/feedback/types'
 import { loadResultsView } from '@/lib/results/view'
@@ -187,7 +188,7 @@ describe('AI feedback reports', () => {
     const report = (await getReportFor(payload, response.id))!
     expect(report.status).toBe('ready')
     expect(report.generationModel).toBe('stand-in-generate-v1')
-    expect(report.promptVersion).toBe('v3')
+    expect(report.promptVersion).toBe(promptVersion())
     const content = report.content as ReportContent
     expect(Object.keys(content.areas).length).toBeGreaterThanOrEqual(4)
     for (const area of Object.values(content.areas)) {
@@ -250,7 +251,9 @@ describe('AI feedback reports', () => {
     for (const c of withGoals) {
       expect(c.attempts).toBe(2)
       expect(c.problems.join(' ')).toMatch(/P99/)
-      expect(c.dropped).toEqual([])
+      // Prompt v4+ keeps text that cites fewer different sources than asked, with a note;
+      // nothing else should be dropped once the retry fixes the invalid citation.
+      expect(c.dropped.filter((d) => !d.includes('different source'))).toEqual([])
     }
     // Citations are stored where they occur in the text.
     const goal = Object.values((report.content as ReportContent).areas).find((a) => a!.shortTermGoal)!.shortTermGoal!
