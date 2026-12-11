@@ -194,8 +194,12 @@ export function SurveySection({
               aria-labelledby={group.title ? `sub-${group.key}` : undefined}
               className="question-group"
             >
-              {group.title && <h2 id={`sub-${group.key}`}>{group.title}</h2>}
-              {group.description && <RichText text={group.description} />}
+              {(group.title || group.description) && (
+                <div className="question-group__head">
+                  {group.title && <h2 id={`sub-${group.key}`}>{group.title}</h2>}
+                  {group.description && <RichText text={group.description} />}
+                </div>
+              )}
               {group.questions.map((question) => (
                 <Question
                   key={question.key}

@@ -1368,13 +1368,33 @@ main.page:has(.survey-band) {
   margin-top: 1.5rem;
 }
 
-.question-group > h2 {
-  font-size: 1.35rem;
-  margin: 2.25rem 0 0.75rem;
+/* A subsection heading ("Social Science") starts a new group: it takes the dividing rule, with
+   room above it, and the first question under it drops its own rule. */
+.question-group__head {
+  margin-top: 2.75rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
 }
 
-.question-group > h2:first-child {
+.question-group:first-child > .question-group__head {
   margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.question-group__head h2 {
+  font-size: 1.35rem;
+  margin: 0 0 0.5rem;
+}
+
+.question-group__head > :last-child {
+  margin-bottom: 0;
+}
+
+.survey-card .question-group__head + .question {
+  border-top: 0;
+  margin-top: 1.25rem;
+  padding-top: 0;
 }
 
 .question {
@@ -2019,24 +2039,45 @@ main.page:has(.results-hero) {
   color: #fff;
 }
 
+/* Confirmation after submitting: a filled strip with a check, so it can't be mistaken for one
+   of the outlined buttons below. */
 .results-hero__notice {
-  display: inline-block;
-  margin: 0 0 1.5rem;
-  padding: 0.625rem 1rem;
-  border: 1px solid #4e4e6a;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 1.75rem;
+  padding: 0.75rem 1.125rem 0.75rem 1rem;
   border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--on-dark-muted);
+}
+
+.results-hero__notice svg {
+  flex: none;
+  color: #7fd6a4;
+}
+
+.results-hero__notice strong {
   color: #fff;
 }
 
 .results-hero__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.75rem;
 }
 
-/* Withdraw sits apart from the main actions, pushed to the right of the same row. */
+/* Withdrawing is always available but not a main action: a quiet link at the end of the row. */
 .results-hero__withdraw {
   margin-left: auto;
+  color: var(--on-dark-muted);
+  font-size: 0.9375rem;
+  text-underline-offset: 0.2em;
+}
+
+.results-hero__withdraw:hover {
+  color: #fff;
 }
 
 .button {

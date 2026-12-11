@@ -133,7 +133,22 @@ export function ResultsReport({
           </h1>
           {justSubmitted && !staff && (
             <p className="results-hero__notice" role="status">
-              Thank you. Your answers have been submitted.
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12l4 4 10-10" />
+              </svg>
+              <span>
+                <strong>Thank you.</strong> Your answers have been submitted.
+              </span>
             </p>
           )}
           {lead && (
@@ -159,8 +174,8 @@ export function ResultsReport({
               </DownloadReportLink>
             )}
             {!staff && (
-              <Link className="button button--on-dark results-hero__withdraw" href="/withdraw">
-                Withdraw from study
+              <Link className="results-hero__withdraw" href="/withdraw">
+                Withdraw from the study
               </Link>
             )}
           </div>
